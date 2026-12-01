@@ -12,7 +12,7 @@ One config object drives the structured content:
 - `TRIP.title` / `TRIP.subtitle`: the hero heading
 - `TRIP.overview`: the at-a-glance KV cards
 - `TRIP.intel`: the color-coded "critical intel" cards
-- `TRIP.calendar`: the 8-week calendar: `weekNotes` plus dated `events`; every event renders as an "add to calendar" link (Google Calendar or Apple, user-toggle)
+- `TRIP.calendar`: the 8-week calendar, with `weekNotes` plus dated `events`; every event renders as an "add to calendar" link (Google Calendar or Apple, user-toggle)
 - `TRIP.weeks`: the week-by-week plan (the current week auto-expands)
 - `TRIP.arrival` / `TRIP.dayOne`: the arrival-drive and Day-1 hour-by-hour timelines
 - `TRIP.anchors`: the multi-night trip anchors
