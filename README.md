@@ -4,7 +4,7 @@
 
 [**Live planner →**](https://ajbarea.github.io/periplus/app/) &nbsp;·&nbsp; [**Docs →**](https://ajbarea.github.io/periplus/)
 
-A *periplus* was the ancient mariner's itinerary, a written log of ports and landmarks along a voyage. This one is a modern progressive web app: install it to your home screen and the whole itinerary works offline, in the dead zones where cell coverage drops. The live demo is a real 8-week North Carolina summer residency.
+A *periplus* was the ancient mariner's itinerary, a written log of ports and landmarks along a voyage. This one is a progressive web app: install it to your home screen and the whole itinerary works offline, in the dead zones where cell coverage drops. The live demo is a real 8-week North Carolina summer residency.
 
 ![Periplus](docs/assets/og.jpg)
 
@@ -15,7 +15,7 @@ A *periplus* was the ancient mariner's itinerary, a written log of ports and lan
 - **Tap to navigate.** Every food spot, hike, beach, and your lodging opens in Google or Apple Maps (your choice, remembered).
 - **Searchable directories** with a live match count, a live "today" widget, and persistent checklists.
 - **Edit in the browser.** Tap **Edit** to change any text and add, reorder, or remove anything; export the trip as JSON to back up, share, or fork.
-- **No build, no backend, no framework.** The whole app is one `index.html`.
+- **One file.** The whole app is a single `index.html` of plain HTML, CSS, and JavaScript.
 
 ## Make it yours
 The trip's content lives in a `TRIP` config block in [`app/index.html`](app/index.html): overview, the food and outdoor directories, intel, trip anchors, the week-by-week plan, and contacts. Edit it in source and redeploy, or edit it live (tap **Edit**) and export the JSON. See [Customize](https://ajbarea.github.io/periplus/customize/).
