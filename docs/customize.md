@@ -4,7 +4,7 @@ Periplus is built to fork. The trip's content lives in a `TRIP` config block nea
 
 ## Two ways to edit
 - **In the browser.** Tap **Edit** on the live app: change any text in place and add, remove, or reorder entries, whole weeks, and checklist groups. It saves to your device. **Export** copies the whole trip as JSON; **Reset** restores the original.
-- **In source, to fork.** Edit the `TRIP` block below, commit, and the site and app redeploy. Easiest path: edit visually in the browser first, then **Export** and paste the JSON over `TRIP` — no hand-writing required.
+- **In source, to fork.** Edit the `TRIP` block below, commit, and the site and app redeploy. Easiest path: edit visually in the browser first, then **Export** and paste the JSON over `TRIP`.
 
 ## What's in TRIP
 One config object drives the structured content:
@@ -12,7 +12,7 @@ One config object drives the structured content:
 - `TRIP.title` / `TRIP.subtitle`: the hero heading
 - `TRIP.overview`: the at-a-glance KV cards
 - `TRIP.intel`: the color-coded "critical intel" cards
-- `TRIP.calendar`: the 8-week calendar — `weekNotes` plus dated `events`; every event renders as an "add to calendar" link (Google Calendar or Apple, user-toggle)
+- `TRIP.calendar`: the 8-week calendar: `weekNotes` plus dated `events`; every event renders as an "add to calendar" link (Google Calendar or Apple, user-toggle)
 - `TRIP.weeks`: the week-by-week plan (the current week auto-expands)
 - `TRIP.arrival` / `TRIP.dayOne`: the arrival-drive and Day-1 hour-by-hour timelines
 - `TRIP.anchors`: the multi-night trip anchors
