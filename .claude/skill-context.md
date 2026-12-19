@@ -26,7 +26,7 @@ log-reconciliation model does not apply. Validate via the make targets or direct
 - `npm ci` then `npx playwright install --with-deps chromium` — test deps.
 - `npm test` (= `playwright test`) — the gate. e2e specs in `tests/*.spec.js`
   (baseline, directions, editing, now-card, offline, pwa).
-- `uv sync --group dev --frozen` then `uv run zensical build --clean` — docs build smoke.
+- `uv sync --group dev --locked` then `uv run zensical build --clean` — docs build smoke.
 - `npm run icons` (`scripts/gen-icons.mjs`, sharp) regenerates PWA icons; `scripts/gen-og.mjs` the OG image.
 
 Do-not-run (serve / long-running): `npm run serve` (http.server), `uv run zensical serve`.
