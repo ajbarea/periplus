@@ -33,7 +33,7 @@ test('edits persist across reload, reset restores the default', async ({ page })
   await page.locator('#edit-toggle').click();
   await page.locator('#edit-reset').click();
   await expect(page.locator('#hero-title')).toHaveText(original);
-  expect(await page.evaluate(() => localStorage.getItem('periplus.edits.v2'))).toBe('{}');
+  expect(await page.evaluate(() => localStorage.getItem('periplus.edits.v2'))).toBeNull();
 });
 
 test('export reflects the current edits', async ({ page }) => {

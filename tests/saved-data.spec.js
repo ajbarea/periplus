@@ -30,8 +30,11 @@ const pageText = (page) => page.evaluate(() => document.querySelector('.hero').t
 const v1Now = (page) => page.evaluate((keys) => Object.fromEntries(keys.map((k) => [k, localStorage.getItem(k)])), Object.keys(V1));
 
 // Put an old install's data on the origin without running the app.
-async function seed(page, data, { shell = OLD_SHELL, cache = 'periplus-v16' } = {}) {
+async function seed(page, data, options) {
   await page.goto('/icons/icon.svg');
+  await plant(page, data, options);
+}
+async function plant(page, data, { shell = OLD_SHELL, cache = 'periplus-v16' } = {}) {
   await page.evaluate(async ([entries, html, name]) => {
     for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, v);
     if (html) await (await caches.open(name)).put(new URL('/', location).href, new Response(html, { headers: { 'content-type': 'text/html' } }));
@@ -241,15 +244,148 @@ test('the rebuild finds the old page even while the worker moves it', async ({ p
   await expect(title(page)).toHaveText('My Title');
 });
 
-test('an old page that never finishes: hidden while waiting, then the sample and the note', async ({ page }) => {
-  await page.route('**/never.png', () => {});
-  await seed(page, V1, { shell: OLD_SHELL + '<img src="/never.png">' });
+// An old page whose parsing waits for a script the test releases, so work can happen during a rebuild.
+const HELD = OLD_SHELL + '<script src="/held.js"></script>';
+async function holdScript(context) {
+  let open;
+  const released = new Promise((r) => { open = r; });
+  await context.route('**/held.js', async (route) => { await released; await route.fulfill({ contentType: 'text/javascript', body: '' }).catch(() => {}); });
+  return open;
+}
+const rebuilding = (page) => page.waitForFunction(() => document.querySelector('iframe')?.contentWindow?.TRIP?.title);
+const quietStorage = (target) => target.addInitScript(() => addEventListener('storage', (e) => e.stopImmediatePropagation(), true));
+
+test('an old page that never finishes: hidden while waiting, then the note, and never a partial copy', async ({ page, context }) => {
+  await holdScript(context);
+  await page.clock.install();
+  await seed(page, V1, { shell: HELD });
   await page.goto('/', { waitUntil: 'commit' });
   await expect(page.locator('html')).toHaveClass(/recovering/);
   await expect(page.locator('body')).toHaveCSS('visibility', 'hidden');
-  await expect(page.locator('#v1-note')).toBeVisible({ timeout: 8000 });
+  await rebuilding(page);
+  await page.clock.fastForward(5100);
+  await expect(page.locator('#v1-note')).toBeVisible();
   await expect(title(page)).toBeVisible();
   await expect(title(page)).toHaveText('A Letterpress Month in Texas');
+
+  await page.locator('#v1-show').click();
+  await rebuilding(page);
+  await page.clock.fastForward(20100);
+  await expect(page.locator('#v1-err')).toBeVisible();
+  await expect(page.locator('#v1-show')).toBeEnabled();
+  expect(Object.keys(await v2Now(page))).toEqual(['periplus.sections.v2']);
+});
+
+test('a picture that never loads does not hold up the rebuild', async ({ page }) => {
+  await page.route('**/never.png', () => {});
+  await seed(page, V1, { shell: OLD_SHELL + '<img src="/never.png">' });
+  await page.goto('/', { waitUntil: 'commit' });
+  await expect(title(page)).toHaveText('My Title');
+  await expect(page.locator('#outdoor-grid')).toContainText('Old Hill');
+});
+
+test('a line typed while Show my changes works is not lost unasked', async ({ page, context }) => {
+  const release = await holdScript(context);
+  await seed(page, { ...V1, 'periplus.moved.v2': 'an earlier copy' }, { shell: HELD });
+  await page.goto('/');
+  await page.locator('#v1-show').click();
+  await rebuilding(page);
+  await page.locator('#edit-toggle').click();
+  await title(page).fill('Typed meanwhile');                                  // still in the field, not saved yet
+  let asked = 0;
+  page.once('dialog', (d) => { asked++; d.dismiss(); });
+  release();
+  await expect(page.locator('#v1-show')).toBeEnabled();
+  expect(asked).toBe(1);
+  await expect(title(page)).toHaveText('Typed meanwhile');
+  expect((await v2Now(page))['periplus.edits.v2']).toBe('{"title":"Typed meanwhile"}');
+});
+
+test('work another tab saves during a rebuild is kept', async ({ page, context }) => {
+  const release = await holdScript(context);
+  await seed(page, V1, { shell: HELD });
+  await page.goto('/', { waitUntil: 'commit' });
+  await rebuilding(page);
+  await page.evaluate(() => localStorage.setItem('periplus.edits.v2', '{"title":"New work"}'));
+  release();
+  await expect(page.locator('#v1-note')).toBeVisible();
+  await expect(title(page)).toHaveText('New work');
+});
+
+test('two tabs that rebuild at once both show the trip, and no note', async ({ page, context }) => {
+  const release = await holdScript(context);
+  await quietStorage(context);
+  await seed(page, V1, { shell: HELD });
+  const other = await context.newPage();
+  for (const p of [page, other]) { await p.goto('/', { waitUntil: 'commit' }); await rebuilding(p); }
+  release();
+  for (const p of [page, other]) {
+    await expect(title(p)).toHaveText('My Title');
+    await expect(p.locator('html')).not.toHaveClass(/recovering/);
+    await expect(p.locator('#v1-note')).toHaveCount(0);
+  }
+});
+
+test('an old tab that saves during the rebuild is noticed next time', async ({ page, context }) => {
+  const release = await holdScript(context);
+  await seed(page, V1, { shell: HELD });
+  await page.goto('/', { waitUntil: 'commit' });
+  await rebuilding(page);
+  await page.evaluate(() => localStorage.setItem('periplus.edits.v1', '{"title":"Later Title"}'));
+  release();
+  await expect(title(page)).toHaveText('My Title');
+  await page.reload();
+  await expect(page.locator('#v1-note')).toBeVisible();
+});
+
+test('a tab showing the sample follows when another tab brings the old trip back', async ({ page, context }) => {
+  const stale = await context.newPage();
+  await stale.goto('/');
+  const deaf = [await context.newPage(), await context.newPage()];            // tabs that missed the storage event
+  for (const p of deaf) { await quietStorage(p); await p.goto('/'); }
+  await plant(stale, V1);
+  await page.goto('/');
+  await expect(title(page)).toHaveText('My Title');
+  await expect(title(stale)).toHaveText('My Title');
+
+  const said = [];
+  for (const p of deaf) { p.once('dialog', (d) => { said.push(d.message()); d.accept(); }); await p.locator('#edit-toggle').click(); }
+  await deaf[0].locator('.dir-add[data-arr="food"]').click();                 // a whole list
+  await title(deaf[1]).fill('Stale title');                                   // a single line
+  await title(deaf[1]).press('Enter');
+  for (const p of deaf) await expect(title(p)).toHaveText('My Title');
+  expect(said).toHaveLength(2);
+  expect(said[1]).toContain('changed in another tab');
+  await page.reload();
+  await expect(title(page)).toHaveText('My Title');
+  expect(await pageText(page)).not.toMatch(SAMPLE);
+});
+
+test('a tick undone in an old tab leaves nothing to offer', async ({ page }) => {
+  await seed(page, { 'periplus.edits.v1': '{"title":"My Title"}' });
+  await page.goto('/');
+  await expect(title(page)).toHaveText('My Title');
+  await page.evaluate(() => localStorage.setItem('someprefix:checks:v1', '{"d1":false}'));
+  await page.reload();
+  await expect(title(page)).toHaveText('My Title');
+  await expect(page.locator('#v1-note')).toHaveCount(0);
+});
+
+test('ticks alone, with the old page gone, show no note', async ({ page }) => {
+  await seed(page, { 'someprefix:checks:v1': '{"d1":true}' }, { shell: null });
+  await page.goto('/');
+  await expect(title(page)).toHaveText('A Letterpress Month in Texas');
+  await expect(page.locator('html')).not.toHaveClass(/recovering/);
+  await page.evaluate(() => caches.has('periplus-old-shell'));                // the check the note waits for
+  await expect(page.locator('#v1-note')).toHaveCount(0);
+});
+
+test('sections arranged on the sample stay arranged when the old trip comes back', async ({ page }) => {
+  await seed(page, { ...V1, 'periplus.sections.v2': '{"order":["weeks"],"hidden":["outdoor"]}' });
+  await page.goto('/');
+  await expect(title(page)).toHaveText('My Title');
+  await expect(page.locator('#outdoor')).toBeHidden();
+  await expect(page.locator('#calendar')).toBeVisible();
 });
 
 const activate = (page) => page.evaluate(async () => {

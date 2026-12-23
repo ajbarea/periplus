@@ -1118,7 +1118,7 @@ const KEYS = {
   edits: "periplus.edits.v2", arrays: "periplus.arrays.v2", trip: "periplus.trip.v2",
   sections: "periplus.sections.v2", checks: "periplus.checks.v2",
 };
-const V1_MOVED = "periplus.moved.v2";   // v1Print() of the V1 data that was copied
+const V1_MOVED = "periplus.moved.v2";   // workPrint() of the V1 data that was copied
 const V1_KEYS = {
   edits: "periplus.edits.v1", arrays: "periplus.arrays.v1", trip: "periplus.trip.v1", sections: "periplus.sections.v1",
   // Checklist ticks had a per-trip prefix, so find that key by its ending.
@@ -1135,21 +1135,21 @@ function holdsWork(keys){
   return [keys.trip, keys.edits, keys.arrays].some(k => Object.keys(readSaved(k) || {}).length > 0)
     || Object.values(readSaved(keys.checks) || {}).some(Boolean);
 }
-// A short fingerprint of the V1 data. A tab still running the old build can go on saving there.
-function v1Print(){
-  const all = JSON.stringify(["trip", "edits", "arrays", "checks"].map(rawV1));
+// A short fingerprint of that work. A tab on the old build, or a second tab, can save at any time.
+function workPrint(keys){
+  const ticks = Object.entries(readSaved(keys.checks) || {}).filter(([, on]) => on).map(([id]) => id).sort();
+  const all = JSON.stringify([...[keys.trip, keys.edits, keys.arrays].map(k => readSaved(k) || {}), ticks]);
   let h = 5381;
   for (let i = 0; i < all.length; i++) h = (Math.imul(h, 33) ^ all.charCodeAt(i)) | 0;
   return all.length + ":" + h;
 }
 // Replace what this build has saved with the V1 data, all of it or none. `trip` is JSON for a trip
 // with the V1 edits already in it; without one, V1 has a whole trip of its own.
-function moveV1(print, trip, sections = true){
+function moveV1(print, trip, sections = rawV1("sections")){
   const next = trip == null
     ? { trip: rawV1("trip"), edits: rawV1("edits"), arrays: rawV1("arrays") }
     : { trip };
-  next.checks = rawV1("checks");
-  if (sections) next.sections = rawV1("sections");
+  Object.assign(next, { checks: rawV1("checks"), sections });
   const before = Object.keys(KEYS).map(n => [n, localStorage.getItem(KEYS[n])]);
   const put = (pairs) => {
     for (const k of Object.values(KEYS)) localStorage.removeItem(k);
@@ -1165,15 +1165,15 @@ const v1State = (() => {
     if (!holdsWork(V1_KEYS)) {
       if (!moved && rawV1("sections")) {   // section order holds no trip content, so it suits any trip
         if (localStorage.getItem(KEYS.sections) == null) localStorage.setItem(KEYS.sections, rawV1("sections"));
-        localStorage.setItem(V1_MOVED, v1Print());
+        localStorage.setItem(V1_MOVED, workPrint(V1_KEYS));
       }
       return "none";
     }
-    if (moved === v1Print()) return "none";
+    if (moved === workPrint(V1_KEYS)) return "none";
     if (moved || holdsWork(KEYS)) return "offer";   // never replace newer work without asking
     if (!readV1("trip")) return "recover";
   } catch { return "none"; }   // no storage at all
-  try { moveV1(v1Print()); return "none"; }
+  try { moveV1(workPrint(V1_KEYS)); return "none"; }
   catch (e) { console.warn("periplus: the trip from an earlier version was not copied", e); return "offer"; }
 })();
 if (v1State === "recover") document.documentElement.classList.add("recovering");   // hides the page until recoverOldTrip() decides
@@ -2001,7 +2001,20 @@ if ('serviceWorker' in navigator) {
 (function noCodeEditing(){
   const loadEdits = () => { try { return JSON.parse(localStorage.getItem(KEYS.edits)) || {}; } catch (e) { return {}; } };
   let edits = loadEdits();
-  const saveEdits = () => { pinSample(); try { localStorage.setItem(KEYS.edits, JSON.stringify(edits)); } catch (e) {} };
+  // Another tab can swap the whole trip. This one must not save its old lists beside the new trip.
+  const storedTripText = () => { try { return localStorage.getItem(KEYS.trip); } catch (e) { return null; } };
+  let shownTrip = storedTripText();
+  const staleTab = () => storedTripText() !== shownTrip;
+  window.addEventListener("storage", (e) => {
+    if (e.key === KEYS.trip) setTimeout(() => { if (staleTab()) location.reload(); }, 100);   // let the other tab finish writing
+  });
+  function refuseStale(){
+    if (!staleTab()) return false;
+    alert("This trip was changed in another tab, so that last edit was not saved. The page will reload.");
+    location.reload();
+    return true;
+  }
+  const saveEdits = () => { if (refuseStale()) return; pinSample(); try { localStorage.setItem(KEYS.edits, JSON.stringify(edits)); } catch (e) {} };
   const esc = (s) => (window.CSS && CSS.escape) ? CSS.escape(s) : s.replace(/"/g, '\\"');
 
   // Structural edits (add/delete/reorder) persist the whole array, not a field
@@ -2026,8 +2039,9 @@ if ('serviceWorker' in navigator) {
     pretrip:  { grid: "pretrip-list", render: () => { renderChecklist("pretrip-list", TRIP.pretrip, "pretrip"); applyCheckState(); }, itemBlank: () => ({ id: uid(), label: "New item" }), blank: () => ({ id: uid(), title: "New group", open: true, items: [{ id: uid(), label: "New item" }] }), addLabel: "+ Add group" },
     packing:  { grid: "packing-list", render: () => { renderChecklist("packing-list", TRIP.packing, "packing"); applyCheckState(); }, itemBlank: () => ({ id: uid(), label: "New item" }), blank: () => ({ id: uid(), title: "New group", open: true, items: [{ id: uid(), label: "New item" }] }), addLabel: "+ Add group" },
   };
-  let arraysState = (() => { try { return JSON.parse(localStorage.getItem(KEYS.arrays)) || {}; } catch (e) { return {}; } })();
-  const saveArray = (arr) => { pinSample(); arraysState[arr] = TRIP[arr]; try { localStorage.setItem(KEYS.arrays, JSON.stringify(arraysState)); } catch (e) {} };
+  const loadArrays = () => { try { return JSON.parse(localStorage.getItem(KEYS.arrays)) || {}; } catch (e) { return {}; } };
+  let arraysState = loadArrays();
+  const saveArray = (arr) => { if (refuseStale()) return; pinSample(); arraysState[arr] = TRIP[arr]; try { localStorage.setItem(KEYS.arrays, JSON.stringify(arraysState)); } catch (e) {} };
 
   function setPath(obj, path, val){
     const parts = path.split(".");
@@ -2101,6 +2115,7 @@ if ('serviceWorker' in navigator) {
     if (!("title" in data) && !("weeks" in data) && !("food" in data)) return "This doesn't look like a periplus trip.";
     try { localStorage.setItem(KEYS.trip, JSON.stringify(data)); }
     catch (e) { return "Couldn't save the trip (device storage full?)."; }
+    shownTrip = storedTripText();
     edits = {}; saveEdits();
     arraysState = {}; try { localStorage.removeItem(KEYS.arrays); } catch (e) {}
     for (const k of Object.keys(TRIP)) delete TRIP[k];
@@ -2331,11 +2346,8 @@ if ('serviceWorker' in navigator) {
   document.getElementById("edit-done").addEventListener("click", () => setEditing(false));
   document.getElementById("edit-reset").addEventListener("click", () => {
     if (confirm("Reset to the original itinerary? Your edits on this device will be cleared.")){
-      edits = {}; saveEdits();
-      arraysState = {}; try { localStorage.removeItem(KEYS.arrays); } catch (e) {}
-      try { localStorage.removeItem(KEYS.trip); } catch (e) {}
-      try { localStorage.removeItem(KEYS.sections); } catch (e) {}
-      try { localStorage.removeItem(SAMPLE_START_KEY); } catch (e) {}   // the sample's dates move again
+      // Dropping the start key lets the sample's dates move again.
+      for (const k of [KEYS.edits, KEYS.arrays, KEYS.trip, KEYS.sections, SAMPLE_START_KEY]) { try { localStorage.removeItem(k); } catch (e) {} }
       location.reload();
     }
   });
@@ -2374,13 +2386,6 @@ if ('serviceWorker' in navigator) {
     grid.insertAdjacentElement("afterend", add);
   }
 
-  // A previously imported trip replaces the built-in content; edits/arrays then layer on.
-  const storedTrip = (() => { try { return JSON.parse(localStorage.getItem(KEYS.trip)); } catch (e) { return null; } })();
-  if (storedTrip && typeof storedTrip === "object" && !Array.isArray(storedTrip)) {
-    for (const k of Object.keys(TRIP)) delete TRIP[k];
-    Object.assign(TRIP, storedTrip);
-    renderAll();
-  }
   // -------------------------------------------------------------------------
   // Manage sections — reorder / show-hide whole sections in edit mode.
   // Buttons-first + aria-live (WCAG 2.5.7; no drag). Layout rides in TRIP.layout
@@ -2472,17 +2477,34 @@ if ('serviceWorker' in navigator) {
     else { const row = document.querySelector('#sections-list [data-id="' + id + '"] .sc'); if (row) row.focus(); }
   });
 
-  applyArrays();
-  applyEdits();
-  loadLayout();
-  applyLayout();
+  // Show what is saved: a stored trip replaces the built-in content; edits and lists then layer on.
+  function showSaved(){
+    edits = loadEdits(); arraysState = loadArrays(); shownTrip = storedTripText();
+    const trip = readSaved(KEYS.trip);
+    if (trip) {
+      for (const k of Object.keys(TRIP)) delete TRIP[k];
+      Object.assign(TRIP, trip);
+      renderAll();
+    }
+    applyArrays();
+    applyEdits();
+    loadLayout();
+    applyLayout();
+  }
+  showSaved();
 
   // -------------------------------------------------------------------------
   // Edits or ticks saved on the old sample (see "Saved data" at the top). The old app shell
   // is still in this device's cache, and it already knows how to lay its own edits over its
   // own trip, so run it in a hidden frame, take the finished trip, and store that as an import.
   // -------------------------------------------------------------------------
-  async function oldShellTrip(){
+  // Resolves to null when no old page is cached; rejects when there is one but it did not finish in time.
+  function oldTrip(ms){
+    const end = Date.now() + ms;
+    const late = new Promise((_, no) => setTimeout(no, ms, new Error("the old page took too long")));
+    return Promise.race([oldShellTrip(end), late]);
+  }
+  async function oldShellTrip(end){
     if (!window.caches) return null;
     // sw.js may be moving the old page while this runs, so look again until the list holds still.
     for (let seen = "";;){
@@ -2497,18 +2519,19 @@ if ('serviceWorker' in navigator) {
         const frame = document.createElement("iframe");
         frame.hidden = true;
         frame.srcdoc = html;
-        const loaded = new Promise(r => { frame.onload = r; });
         document.body.appendChild(frame);
         try {
-          await loaded;
-          const trip = frame.contentWindow.TRIP;
-          if (trip && "title" in trip) return JSON.stringify(trip);
+          // Its one script has run once the page is parsed. Do not wait for images.
+          while (Date.now() < end){
+            const trip = frame.contentWindow.TRIP;
+            if (trip && "title" in trip && frame.contentDocument.readyState !== "loading") return JSON.stringify(trip);
+            await new Promise(r => setTimeout(r, 25));
+          }
+          throw new Error("the old page did not finish");
         } finally { frame.remove(); }
       }
     }
   }
-  const oldTrip = (ms) => Promise.race([oldShellTrip(), new Promise(r => setTimeout(r, ms, null))])
-    .catch(e => { console.warn("periplus: the earlier trip could not be rebuilt", e); return null; });
   // Without the old shell, only what the visitor changed is known. Lists were saved whole and
   // come back whole; a lone edited line comes back as an intel card, since its surroundings are gone.
   function savedChangesOnly(){
@@ -2534,39 +2557,44 @@ if ('serviceWorker' in navigator) {
     document.querySelector("main").before(note);
     const show = document.getElementById("v1-show"), err = document.getElementById("v1-err");
     document.getElementById("v1-keep").addEventListener("click", () => note.remove());
+    const mayReplace = () => confirm("Replace the trip shown here with your earlier one? Edits and ticks made here will be lost. To keep a copy of the edits, cancel, tap Edit, then Export.");
     show.addEventListener("click", async () => {
-      if (holdsWork(KEYS) && !confirm("Replace the trip shown here with your earlier one? Edits and ticks made here will be lost. To keep a copy of the edits, cancel, tap Edit, then Export.")) return;
+      if (holdsWork(KEYS) && !mayReplace()) return;
       show.disabled = true; err.hidden = true;
       try {
-        const print = v1Print(), whole = !!readV1("trip");
-        const trip = whole ? null : await oldTrip(20000);
-        if (whole || trip) moveV1(print, trip);
-        else if (lines) moveV1(print, savedChangesOnly(), false);
+        const from = workPrint(V1_KEYS), here = workPrint(KEYS);
+        const trip = readV1("trip") ? null : await oldTrip(20000);
+        if (document.activeElement) document.activeElement.blur();   // saves a line still being typed
+        if (workPrint(KEYS) !== here && !mayReplace()) return;       // new work since the tap
+        if (trip || readV1("trip")) moveV1(from, trip);
+        else if (lines) moveV1(from, savedChangesOnly(), null);
         else throw new Error("no old page to rebuild from");
-        location.reload();
+        note.remove();
+        showSaved();
       } catch (e) {
         console.warn("periplus: the earlier changes could not be shown", e);
-        err.textContent = "That did not work. Nothing was changed. This device may be short on storage: free some space, then try again.";
-        err.hidden = false; show.disabled = false;
-      }
+        err.textContent = "That did not work, and nothing was changed. Try again in a moment. If this device is short on storage, free some space first.";
+        err.hidden = false;
+      } finally { show.disabled = false; }
     });
   }
   async function recoverOldTrip(){
-    const print = v1Print();
-    const trip = await oldTrip(5000);
+    let done = false;
     try {
-      if (trip) {
-        if (!localStorage.getItem(V1_MOVED)) moveV1(print, trip);   // set: another tab got here first
-        location.reload();
-        return;
+      const from = workPrint(V1_KEYS), here = workPrint(KEYS);
+      let trip = null;
+      try { trip = await oldTrip(5000); } catch (e) { console.warn("periplus: the earlier trip could not be rebuilt", e); }
+      const sections = localStorage.getItem(KEYS.sections) ?? rawV1("sections");   // choices made in this build win
+      if (localStorage.getItem(V1_MOVED)) done = true;               // another tab got here first
+      else if (trip && workPrint(KEYS) === here) {                   // if not, another tab saved new work meanwhile
+        try { moveV1(from, trip, sections); done = true; }
+        catch (e) { console.warn("periplus: the earlier trip could not be stored", e); }
       }
-    } catch (e) { console.warn("periplus: the earlier trip could not be stored", e); }
+      if (!done && sections) localStorage.setItem(KEYS.sections, sections);
+    } catch (e) { console.warn("periplus: saved data could not be read", e); }
+    showSaved();
     document.documentElement.classList.remove("recovering");
-    try {
-      const own = rawV1("sections");
-      if (own && localStorage.getItem(KEYS.sections) == null) { localStorage.setItem(KEYS.sections, own); loadLayout(); applyLayout(); }
-    } catch (e) {}
-    offerSavedChanges();
+    if (!done) offerSavedChanges();
   }
   if (v1State === "recover") recoverOldTrip();
   else if (v1State === "offer") offerSavedChanges();
