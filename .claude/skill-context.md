@@ -25,7 +25,8 @@ log-reconciliation model does not apply. Validate via the make targets or direct
 
 - `npm ci` then `npx playwright install --with-deps chromium` — test deps.
 - `npm test` (= `playwright test`) — the gate. e2e specs in `tests/*.spec.js`
-  (baseline, directions, editing, now-card, offline, portability, pwa, sections).
+  (baseline, directions, editing, now-card, offline, portability, pwa, sample-dates,
+  saved-data, sections).
 - `npm run lint`: Biome `noConsole`, the only rule on (`biome.json`).
 - `make zizmor` and `make actionlint`: workflow checks, pinned in `uv.lock`.
 - `uv sync --group dev --locked` then `uv run zensical build --clean` — docs build smoke.

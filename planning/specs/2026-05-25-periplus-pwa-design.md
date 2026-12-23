@@ -1,17 +1,17 @@
-# NC Residency Itinerary → Installable Offline PWA — Design Spec
+# Trip Itinerary → Installable Offline PWA — Design Spec
 
-> Project: **Periplus** (Greek περίπλους — an ancient written voyage itinerary) · Date: 2026-05-25 · Status: awaiting AJ review
+> Project: **Periplus** (Greek περίπλους — an ancient written voyage itinerary) · Date: 2026-05-25 · Status: shipped
 
 ## Overview
 
-Convert the existing single-file HTML itinerary (`AJ_NC_Summer_Residency_2026.html`, 2000 lines) into an **installable, offline-first Progressive Web App** deployed to GitHub Pages, for personal use during the 8-week NC State LAS / SCADS residency (May 31 – Jul 25, 2026). The architecture is kept **template-ready** (clean data/presentation separation) so it can be open-sourced as a fork-able template after the trip — but **no template machinery is built now**.
+Convert the existing single-file HTML itinerary (2000 lines) into an **installable, offline-first Progressive Web App** deployed to GitHub Pages, for personal use on a multi-week trip. The architecture is kept **template-ready** (clean data/presentation separation) so it can be open-sourced as a fork-able template after the trip — but **no template machinery is built now**.
 
 The existing artifact's modern-CSS craft (OKLCH color-mix, container queries, scroll-driven reveals, View Transitions, live "Today" widget, localStorage checklists) is preserved, not regressed.
 
 ## Goals
 
 - Installable to the iPhone Home Screen on iOS 26.5; launches standalone.
-- Fully usable **offline** after one online load — covers the I-81/Blue Ridge Parkway dead zones the trip route has.
+- Fully usable **offline** after one online load — covers the dead zones on the route.
 - **One source of truth** for trip data (`const TRIP`), with the uniform card grids rendered from arrays.
 - **Tap-to-navigate**: a directions link on every venue, hike, beach, and the lodging.
 - No build step; the app stays hand-editable (edit one HTML file).
@@ -41,7 +41,7 @@ A single `const TRIP = {…}` near the top of `<script>`: `title`, `subtitle`, `
 
 ### Tap-to-navigate
 
-Each `food` / `outdoor` / `lodging` entry carries an `address` (most already present). When present, render a "Directions" button. The maps provider is **user-selectable (Apple / Google)**, persisted in `localStorage` (reusing the existing checkbox-persistence pattern), defaulting to **Google** (AJ's preference), set via a small toggle in the UI. A single `directionsUrl(query, provider)` builder is the only place a URL is constructed:
+Each `food` / `outdoor` / `lodging` entry carries an `address` (most already present). When present, render a "Directions" button. The maps provider is **user-selectable (Apple / Google)**, persisted in `localStorage` (reusing the existing checkbox-persistence pattern), defaulting to **Google** (the owner's preference), set via a small toggle in the UI. A single `directionsUrl(query, provider)` builder is the only place a URL is constructed:
 
 ```
 Google:  https://www.google.com/maps/dir/?api=1&destination=<urlencoded "Name, Address">
@@ -52,7 +52,7 @@ Apple's directions parameter is `daddr` (destination), not `?q=` (which only dro
 
 ### Offline strategy (service worker)
 
-- Versioned cache name (`residency-v1`); bump to invalidate on content changes.
+- Versioned cache name (`periplus-v1`); bump to invalidate on content changes.
 - **install** — precache the app shell: `index.html`, `manifest.webmanifest`, the icons, and `./`.
 - **fetch** — navigations (the shell): **stale-while-revalidate** — serve cached `index.html` instantly (fast load in dead zones), refetch in the background to refresh for the next launch; static assets / icons: **cache-first**. SWR's background refresh inherently avoids the "stuck on a stale version" lock without the network-timeout penalty that network-first pays when offline — the right trade for a mostly-static field tool.
 - **activate** — delete superseded caches.
@@ -60,15 +60,15 @@ Apple's directions parameter is `daddr` (destination), not `?q=` (which only dro
 
 ### Data / privacy
 
-The personal version keeps real data (hotel, dates, the LAS host's institutional NCSU email, contacts). Financial details were already stripped upstream. **Publishing requires explicit AJ approval at ship time.** Verified GitHub Pages visibility rules: on **Free**, the repo must be public to use Pages at all; on **Pro**, the repo can be private but the published site is still public (a separate visibility setting); only **Enterprise Cloud** can gate the site itself. So on any plan realistically used here, the deployed itinerary URL is public — "private repo" ≠ "private site." The future template version strips personal contacts and swaps in demo data.
+The first version carried a personal itinerary. **Publishing one requires the owner's explicit approval at ship time.** Verified GitHub Pages visibility rules: on **Free**, the repo must be public to use Pages at all; on **Pro**, the repo can be private but the published site is still public (a separate visibility setting); only **Enterprise Cloud** can gate the site itself. So on any plan realistically used here, the deployed itinerary URL is public — "private repo" ≠ "private site." The public app therefore ships an invented sample trip, never a personal one.
 
-## Shipping (executed only after AJ's explicit go)
+## Shipping (executed only after the owner's explicit go)
 
-1. Extract the app into its own clean directory — **exclude** the unrelated `scads projects.txt` research notes and `HANDOFF.md` from the app repo.
+1. Extract the app into its own clean directory — **exclude** unrelated notes from the app repo.
 2. `git init`; repo name **`periplus`** (Greek περίπλους — an ancient written voyage itinerary; neutral and template-ready). Pages serves it at `<user>.github.io/periplus/`.
 3. First commit → create GitHub repo → push.
 4. Settings → Pages → source `main` / root → Save → grab the URL.
-5. AJ installs via Safari → Add to Home Screen, opens once online to seed the cache.
+5. Install via Safari → Add to Home Screen, opens once online to seed the cache.
 
 ## Verification
 
@@ -78,15 +78,3 @@ The personal version keeps real data (hotel, dates, the LAS host's institutional
 - Airplane-mode test: load online once → disable network → reload → still fully functional.
 - Print preview: clean, accordions expanded, animations off (existing behavior preserved).
 - W3C validator: clean.
-
-## Open trip TODOs to preserve in the personal version
-
-Carried from the handoff — these are live action items, not app features:
-
-- Call Hyatt for an extended-stay parking rate (default ~$25/night).
-- Ask your host (LAS) about a sponsored Centennial Campus parking permit.
-- Reserve Wrightsville Beach lodging (Sat Jun 27).
-- Reserve Asheville lodging (Fri Jul 3 – Sun Jul 5).
-- Confirm whether LAS observes the Fri Jul 3 federal holiday.
-- Re-confirm Blue Ridge Parkway milepost + Mt. Pisgah Trail status the week of Jul 3.
-- Watch for The Common Market opening at Seaboard Station (next door to the Hyatt).

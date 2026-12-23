@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('food cards render from the array with a Directions link (Google by default)', async ({ page }) => {
   await page.goto('/');
   const links = page.locator('#food-grid .dir-item a.dir-go');
-  expect(await links.count()).toBeGreaterThanOrEqual(20);
+  expect(await links.count()).toBe(12);
   await expect(links.first()).toHaveAttribute('href', /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=/);
 });
 
@@ -27,9 +27,9 @@ test('maps provider toggle switches links to Apple and persists across reload', 
 
 test('search still filters rendered cards', async ({ page }) => {
   await page.goto('/');
-  await page.fill('#food-search', 'lawrence');
-  await expect(page.locator('#food-grid').getByText('Lawrence Barbecue')).toBeVisible();
-  await expect(page.locator('#food-grid').getByText('Lunchbox Deli')).toBeHidden();
+  await page.fill('#food-search', 'kreuz');
+  await expect(page.locator('#food-grid').getByText('Kreuz Market')).toBeVisible();
+  await expect(page.locator('#food-grid').getByText('W.D. Deli')).toBeHidden();
 });
 
 test('result count tracks filtering, and outdoor has a maps toggle synced to food', async ({ page }) => {

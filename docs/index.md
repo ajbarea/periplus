@@ -149,7 +149,7 @@ Put it in place of the `TRIP` data in your fork, commit, and your trip deploys.
 
 ## See it live
 
-The demo is a real 8-week research residency in North Carolina: food, hikes, beaches and a week-by-week plan.
+The demo is a sample month in Texas, with invented people and real places: food, hikes, beaches and a week-by-week plan.
 
 </div>
 

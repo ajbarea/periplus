@@ -2,7 +2,7 @@
   "id": "/periplus/app/",
   "lang": "en-US",
   "dir": "ltr",
-  "name": "Periplus · NC Summer Residency",
+  "name": "Periplus: trip planner",
   "short_name": "Periplus",
   "description": "An offline-first, installable travel-itinerary planner. Fork it for your own multi-week trip.",
   "categories": ["travel", "productivity", "lifestyle"],
