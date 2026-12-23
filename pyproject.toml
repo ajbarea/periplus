@@ -11,7 +11,7 @@ dev = [
     "zizmor>=1.33.1",
     # actionlint runs shellcheck on the workflow shell steps only when it finds one.
     "actionlint-py==1.7.12.*",
-    "shellcheck-py>=0.11",
+    "shellcheck-py>=0.12",
 ]
 
 [tool.uv]
