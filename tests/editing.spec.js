@@ -24,7 +24,7 @@ test('edits persist across reload, reset restores the default', async ({ page })
     t.innerHTML = 'Trip Edited';
     t.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
   });
-  expect(await page.evaluate(() => localStorage.getItem('periplus.edits.v1'))).toContain('Trip Edited');
+  expect(await page.evaluate(() => localStorage.getItem('periplus.edits.v2'))).toContain('Trip Edited');
 
   await page.reload();
   await expect(page.locator('#hero-title')).toHaveText('Trip Edited');
@@ -33,7 +33,7 @@ test('edits persist across reload, reset restores the default', async ({ page })
   await page.locator('#edit-toggle').click();
   await page.locator('#edit-reset').click();
   await expect(page.locator('#hero-title')).toHaveText(original);
-  expect(await page.evaluate(() => localStorage.getItem('periplus.edits.v1'))).toBe('{}');
+  expect(await page.evaluate(() => localStorage.getItem('periplus.edits.v2'))).toBeNull();
 });
 
 test('export reflects the current edits', async ({ page }) => {
@@ -91,7 +91,7 @@ test('structural edits persist via array snapshot and reset clears them', async 
   await page.locator('#edit-toggle').click();
   await page.locator('.dir-add[data-arr="food"]').click();
   await expect(cards).toHaveCount(start + 1);
-  expect(await page.evaluate(() => localStorage.getItem('periplus.arrays.v1'))).toContain('food');
+  expect(await page.evaluate(() => localStorage.getItem('periplus.arrays.v2'))).toContain('food');
 
   await page.reload();
   await expect(page.locator('#food-grid .dir-item')).toHaveCount(start + 1);
@@ -99,7 +99,7 @@ test('structural edits persist via array snapshot and reset clears them', async 
   await page.locator('#edit-toggle').click();
   await page.locator('#edit-reset').click();
   await expect(page.locator('#food-grid .dir-item')).toHaveCount(start);
-  expect(await page.evaluate(() => localStorage.getItem('periplus.arrays.v1'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('periplus.arrays.v2'))).toBeNull();
 });
 
 test('card CRUD generalizes beyond directories (intel) and persists', async ({ page }) => {
@@ -302,7 +302,7 @@ test('a pasted trip loads, persists, and reset restores the original', async ({ 
 
   await expect(page.locator('#hero-title')).toHaveText('Imported Trip');
   await expect(page.locator('#food-grid .dir-item')).toHaveCount(1);
-  expect(await page.evaluate(() => localStorage.getItem('periplus.trip.v1'))).toContain('Imported Trip');
+  expect(await page.evaluate(() => localStorage.getItem('periplus.trip.v2'))).toContain('Imported Trip');
 
   await page.reload();
   await expect(page.locator('#hero-title')).toHaveText('Imported Trip');
@@ -310,7 +310,35 @@ test('a pasted trip loads, persists, and reset restores the original', async ({ 
   await page.locator('#edit-toggle').click();
   await page.locator('#edit-reset').click();
   await expect(page.locator('#hero-title')).toHaveText(original);
-  expect(await page.evaluate(() => localStorage.getItem('periplus.trip.v1'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('periplus.trip.v2'))).toBeNull();
+});
+
+test('importing over an edit raises no alert and keeps none of the old edit', async ({ page }) => {
+  page.on('dialog', (d) => { throw new Error('unexpected dialog: ' + d.message()); });
+  await page.goto('/');
+  await page.locator('#edit-toggle').click();
+  await page.locator('#hero-title').fill('Edited sample');
+  await page.locator('#hero-title').press('Enter');
+  await page.locator('#edit-export').click();
+  await page.locator('#edit-json').fill('{"title":"Rome","weeks":[],"food":[]}');
+  await page.locator('#edit-import').click();
+  await expect(page.locator('#hero-title')).toHaveText('Rome');
+  await expect(page.locator('#food-count')).toHaveText('0 spots');
+  await page.reload();
+  await expect(page.locator('#hero-title')).toHaveText('Rome');
+});
+
+test('a new entry is counted, and shown even when a filter was on', async ({ page }) => {
+  page.on('dialog', (d) => d.accept());
+  await page.goto('/');
+  const start = await page.locator('#food-grid .dir-item').count();
+  await page.locator('.dir-chip[data-filter-target="food"][data-filter="dessert"]').click();
+  await page.locator('#edit-toggle').click();
+  await page.locator('.dir-add[data-arr="food"]').click();
+  await expect(page.locator('#food-grid .dir-item:visible')).toHaveCount(start + 1);
+  await expect(page.locator('#food-count')).toHaveText(`${start + 1} spots`);
+  await page.locator('#food-grid .dir-item').last().locator('.cc-del').click();
+  await expect(page.locator('#food-count')).toHaveText(`${start} spots`);
 });
 
 test('invalid import JSON shows an error and leaves the trip unchanged', async ({ page }) => {

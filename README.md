@@ -14,7 +14,7 @@
 
 </div>
 
-A *periplus* was the ancient mariner's itinerary, a written log of ports and landmarks along a voyage. This one is a progressive web app: install it to your home screen and the whole itinerary works offline, in the dead zones where cell coverage drops. The live demo is a real 8-week North Carolina summer residency.
+A *periplus* was the ancient mariner's itinerary, a written log of ports and landmarks along a voyage. This one is a progressive web app: install it to your home screen and the whole itinerary works offline, in the dead zones where cell coverage drops. The live demo is a sample trip: a letterpress month in Texas, with invented people and real places, always in its second week.
 
 ## What it does
 - **Works offline.** Open it once on signal and a service worker caches everything; after that it runs in airplane mode.
