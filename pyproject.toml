@@ -8,6 +8,10 @@ dependencies = []
 [dependency-groups]
 dev = [
     "zensical>=0.1.6",
+    "zizmor>=1.33.1",
+    # actionlint runs shellcheck on the workflow shell steps only when it finds one.
+    "actionlint-py==1.7.12.*",
+    "shellcheck-py>=0.11",
 ]
 
 [tool.uv]
