@@ -127,6 +127,7 @@ test('without the old page, the sample stays clean and the saved changes are one
 });
 
 const title = (page) => page.locator('#hero-title');
+const noDialogs = (page) => page.on('dialog', (d) => { throw new Error('unexpected dialog: ' + d.message()); });
 const editTitle = async (page, text) => {
   await page.locator('#edit-toggle').click();
   await title(page).fill(text);
@@ -143,6 +144,72 @@ const fillStorage = (page, key) => page.addInitScript((k) => {
 }, key);
 const freeStorage = (page) => page.evaluate(() => sessionStorage.setItem('freed', '1'));
 const v2Now = (page) => page.evaluate(() => Object.fromEntries(Object.entries(localStorage).filter(([k]) => k.endsWith('.v2'))));
+
+test('the spot counts follow the trip that is shown', async ({ page }) => {
+  await seed(page, V1);
+  await page.goto('/');
+  await expect(title(page)).toHaveText('My Title');
+  await expect(page.locator('#food-count')).toHaveText('1 spot');
+  await expect(page.locator('#outdoor-count')).toHaveText('1 spot');
+  await page.reload();
+  await expect(page.locator('#food-count')).toHaveText('1 spot');
+});
+
+test('a filter in use still holds after Show my changes', async ({ page }) => {
+  await seed(page, V1, { shell: null });
+  await page.goto('/');
+  await page.locator('.dir-chip[data-filter-target="food"][data-filter="dessert"]').click();
+  await page.locator('#v1-show').click();
+  await expect(title(page)).toHaveText('My Title');
+  await expect(page.locator('#food-count')).toHaveText('0 of 1 shown');
+  await expect(page.locator('#food-grid .dir-item:visible')).toHaveCount(0);
+});
+
+test('an edit right after Show my changes is saved', async ({ page }) => {
+  noDialogs(page);
+  await seed(page, V1, { shell: null });
+  await page.goto('/');
+  await page.locator('#v1-show').click();
+  await expect(title(page)).toHaveText('My Title');
+  await editTitle(page, 'After the move');
+  await page.reload();
+  await expect(title(page)).toHaveText('After the move');
+});
+
+test('Show my changes keeps sections arranged here, and cannot be dismissed halfway', async ({ page, context }) => {
+  const release = await holdScript(context);
+  await seed(page, { ...V1, 'periplus.moved.v2': 'an earlier copy', 'periplus.sections.v2': '{"order":["weeks"],"hidden":["outdoor"]}' }, { shell: HELD });
+  await page.goto('/');
+  await page.locator('#v1-show').click();
+  await rebuilding(page);
+  await expect(page.locator('#v1-keep')).toBeDisabled();
+  release();
+  await expect(title(page)).toHaveText('My Title');
+  await expect(page.locator('#outdoor')).toBeHidden();
+  await expect(page.locator('#calendar')).toBeVisible();
+});
+
+test('a tab on the same trip follows when later V1 changes are taken over', async ({ page, context }) => {
+  const trip = '{"title":"Lisbon","weeks":[],"food":[]}';
+  page.on('dialog', (d) => d.accept());
+  await seed(page, { 'periplus.trip.v1': trip, 'periplus.edits.v1': '{"title":"First"}' });
+  await page.goto('/');
+  const other = await context.newPage();
+  await other.goto('/');
+  await expect(title(other)).toHaveText('First');
+  await page.evaluate(() => localStorage.setItem('periplus.edits.v1', '{"title":"Second"}'));
+  await page.reload();
+  await page.locator('#v1-show').click();
+  await expect(title(page)).toHaveText('Second');
+  await expect(title(other)).toHaveText('Second');
+});
+
+test('a broken saved list never leaves the page hidden', async ({ page }) => {
+  await seed(page, { 'periplus.arrays.v1': '{"weeks":[{"n":1}]}' });
+  await page.goto('/');
+  await expect(page.locator('html')).not.toHaveClass(/recovering/);
+  await expect(page.locator('body')).toHaveCSS('visibility', 'visible');
+});
 
 test('a title with an ampersand reads the same after the move', async ({ page }) => {
   await seed(page, { 'periplus.edits.v1': '{"title":"Tom &amp; Ann"}' });

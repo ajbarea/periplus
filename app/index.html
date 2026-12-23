@@ -1144,8 +1144,9 @@ function workPrint(keys){
   return all.length + ":" + h;
 }
 // Replace what this build has saved with the V1 data, all of it or none. `trip` is JSON for a trip
-// with the V1 edits already in it; without one, V1 has a whole trip of its own.
-function moveV1(print, trip, sections = rawV1("sections")){
+// with the V1 edits already in it; without one, V1 has a whole trip of its own. Sections arranged in
+// this build win over the V1 ones, since their order and visibility suit any trip.
+function moveV1(print, trip, sections = localStorage.getItem(KEYS.sections) ?? rawV1("sections")){
   const next = trip == null
     ? { trip: rawV1("trip"), edits: rawV1("edits"), arrays: rawV1("arrays") }
     : { trip };
@@ -1825,9 +1826,11 @@ function dirCard(item, arr, i){
     <div class="note" data-edit="${arr}.${i}.note">${item.note}</div>${warn}${go}
   </article>`;
 }
+const dirFilters = {};   // grid id -> { apply, clear }, filled by wireDir()
 function renderDir(gridId, items, arr){
   const grid = document.getElementById(gridId);
   if (grid) grid.innerHTML = (items || []).map((it, i) => dirCard(it, arr, i)).join("");
+  if (dirFilters[gridId]) dirFilters[gridId].apply();   // new cards: filter and count them again
 }
 function renderDirectories(){
   renderDir("food-grid", TRIP.food, "food");
@@ -1879,9 +1882,10 @@ function wireDir(searchId, gridId) {
       item.hidden = !show;
       if (show) visible++;
     });
-    // empty state
+    const total = grid.querySelectorAll(".dir-item").length;
+    // empty state: a filter that matches nothing, not a trip with no entries
     let empty = grid.querySelector(".dir-empty");
-    if (visible === 0) {
+    if (visible === 0 && total > 0) {
       if (!empty) {
         empty = document.createElement("div");
         empty.className = "dir-empty";
@@ -1892,22 +1896,20 @@ function wireDir(searchId, gridId) {
       empty.remove();
     }
     if (countEl) {
-      const total = grid.querySelectorAll(".dir-item").length;
       countEl.textContent = visible === total
         ? `${total} ${total === 1 ? "spot" : "spots"}`
         : `${visible} of ${total} shown`;
     }
   }
 
+  function setFilter(name) {
+    activeFilter = name;
+    chips.forEach(c => c.setAttribute("aria-pressed", String(c.dataset.filter === name)));
+    apply();
+  }
   search.addEventListener("input", apply);
-  chips.forEach(chip => {
-    chip.addEventListener("click", () => {
-      chips.forEach(c => c.setAttribute("aria-pressed", "false"));
-      chip.setAttribute("aria-pressed", "true");
-      activeFilter = chip.dataset.filter;
-      apply();
-    });
-  });
+  chips.forEach(chip => chip.addEventListener("click", () => setFilter(chip.dataset.filter)));
+  dirFilters[gridId] = { apply, clear: () => { search.value = ""; setFilter("all"); } };
   apply();   // initialize the count + filter state on load
 }
 wireDir("food-search", "food-grid");
@@ -2002,11 +2004,11 @@ if ('serviceWorker' in navigator) {
   const loadEdits = () => { try { return JSON.parse(localStorage.getItem(KEYS.edits)) || {}; } catch (e) { return {}; } };
   let edits = loadEdits();
   // Another tab can swap the whole trip. This one must not save its old lists beside the new trip.
-  const storedTripText = () => { try { return localStorage.getItem(KEYS.trip); } catch (e) { return null; } };
-  let shownTrip = storedTripText();
-  const staleTab = () => storedTripText() !== shownTrip;
+  const storedTrip = () => { try { return localStorage.getItem(V1_MOVED) + " " + localStorage.getItem(KEYS.trip); } catch (e) { return ""; } };
+  let shownTrip = storedTrip();
+  const staleTab = () => storedTrip() !== shownTrip;
   window.addEventListener("storage", (e) => {
-    if (e.key === KEYS.trip) setTimeout(() => { if (staleTab()) location.reload(); }, 100);   // let the other tab finish writing
+    if (e.key === KEYS.trip || e.key === V1_MOVED) setTimeout(() => { if (staleTab()) location.reload(); }, 100);   // let the other tab finish writing
   });
   function refuseStale(){
     if (!staleTab()) return false;
@@ -2115,7 +2117,7 @@ if ('serviceWorker' in navigator) {
     if (!("title" in data) && !("weeks" in data) && !("food" in data)) return "This doesn't look like a periplus trip.";
     try { localStorage.setItem(KEYS.trip, JSON.stringify(data)); }
     catch (e) { return "Couldn't save the trip (device storage full?)."; }
-    shownTrip = storedTripText();
+    shownTrip = storedTrip();
     edits = {}; saveEdits();
     arraysState = {}; try { localStorage.removeItem(KEYS.arrays); } catch (e) {}
     for (const k of Object.keys(TRIP)) delete TRIP[k];
@@ -2144,6 +2146,7 @@ if ('serviceWorker' in navigator) {
     if (!list) return;
     if (act === "add"){
       list.push(arr === root ? LISTS[root].blank() : LISTS[root].itemBlank());
+      if (dirFilters[LISTS[root].grid]) dirFilters[LISTS[root].grid].clear();   // a filter could hide the new entry
       saveArray(root); rerenderList(root);
       const itemPath = arr + "." + (list.length - 1);
       const el = document.querySelector('[data-edit="' + esc(itemPath) + '"]')
@@ -2479,7 +2482,7 @@ if ('serviceWorker' in navigator) {
 
   // Show what is saved: a stored trip replaces the built-in content; edits and lists then layer on.
   function showSaved(){
-    edits = loadEdits(); arraysState = loadArrays(); shownTrip = storedTripText();
+    edits = loadEdits(); arraysState = loadArrays(); shownTrip = storedTrip();
     const trip = readSaved(KEYS.trip);
     if (trip) {
       for (const k of Object.keys(TRIP)) delete TRIP[k];
@@ -2555,12 +2558,12 @@ if ('serviceWorker' in navigator) {
       + '<button type="button" id="v1-show">Show my changes</button><button type="button" id="v1-keep">Not now</button>'
       + '<p id="v1-err" class="edit-err" hidden role="alert"></p>';
     document.querySelector("main").before(note);
-    const show = document.getElementById("v1-show"), err = document.getElementById("v1-err");
-    document.getElementById("v1-keep").addEventListener("click", () => note.remove());
+    const show = document.getElementById("v1-show"), keep = document.getElementById("v1-keep"), err = document.getElementById("v1-err");
+    keep.addEventListener("click", () => note.remove());
     const mayReplace = () => confirm("Replace the trip shown here with your earlier one? Edits and ticks made here will be lost. To keep a copy of the edits, cancel, tap Edit, then Export.");
     show.addEventListener("click", async () => {
       if (holdsWork(KEYS) && !mayReplace()) return;
-      show.disabled = true; err.hidden = true;
+      show.disabled = keep.disabled = true; err.hidden = true;
       try {
         const from = workPrint(V1_KEYS), here = workPrint(KEYS);
         const trip = readV1("trip") ? null : await oldTrip(20000);
@@ -2575,7 +2578,7 @@ if ('serviceWorker' in navigator) {
         console.warn("periplus: the earlier changes could not be shown", e);
         err.textContent = "That did not work, and nothing was changed. Try again in a moment. If this device is short on storage, free some space first.";
         err.hidden = false;
-      } finally { show.disabled = false; }
+      } finally { show.disabled = keep.disabled = false; }
     });
   }
   async function recoverOldTrip(){
@@ -2584,16 +2587,16 @@ if ('serviceWorker' in navigator) {
       const from = workPrint(V1_KEYS), here = workPrint(KEYS);
       let trip = null;
       try { trip = await oldTrip(5000); } catch (e) { console.warn("periplus: the earlier trip could not be rebuilt", e); }
-      const sections = localStorage.getItem(KEYS.sections) ?? rawV1("sections");   // choices made in this build win
+      // Another tab's writes can arrive here one key at a time, so let them all land before judging.
+      if (workPrint(KEYS) !== here) await new Promise(r => setTimeout(r, 250));
       if (localStorage.getItem(V1_MOVED)) done = true;               // another tab got here first
       else if (trip && workPrint(KEYS) === here) {                   // if not, another tab saved new work meanwhile
-        try { moveV1(from, trip, sections); done = true; }
+        try { moveV1(from, trip); done = true; }
         catch (e) { console.warn("periplus: the earlier trip could not be stored", e); }
       }
-      if (!done && sections) localStorage.setItem(KEYS.sections, sections);
+      if (!done && rawV1("sections") && localStorage.getItem(KEYS.sections) == null) localStorage.setItem(KEYS.sections, rawV1("sections"));
     } catch (e) { console.warn("periplus: saved data could not be read", e); }
-    showSaved();
-    document.documentElement.classList.remove("recovering");
+    try { showSaved(); } finally { document.documentElement.classList.remove("recovering"); }
     if (!done) offerSavedChanges();
   }
   if (v1State === "recover") recoverOldTrip();

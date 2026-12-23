@@ -313,6 +313,34 @@ test('a pasted trip loads, persists, and reset restores the original', async ({ 
   expect(await page.evaluate(() => localStorage.getItem('periplus.trip.v2'))).toBeNull();
 });
 
+test('importing over an edit raises no alert and keeps none of the old edit', async ({ page }) => {
+  page.on('dialog', (d) => { throw new Error('unexpected dialog: ' + d.message()); });
+  await page.goto('/');
+  await page.locator('#edit-toggle').click();
+  await page.locator('#hero-title').fill('Edited sample');
+  await page.locator('#hero-title').press('Enter');
+  await page.locator('#edit-export').click();
+  await page.locator('#edit-json').fill('{"title":"Rome","weeks":[],"food":[]}');
+  await page.locator('#edit-import').click();
+  await expect(page.locator('#hero-title')).toHaveText('Rome');
+  await expect(page.locator('#food-count')).toHaveText('0 spots');
+  await page.reload();
+  await expect(page.locator('#hero-title')).toHaveText('Rome');
+});
+
+test('a new entry is counted, and shown even when a filter was on', async ({ page }) => {
+  page.on('dialog', (d) => d.accept());
+  await page.goto('/');
+  const start = await page.locator('#food-grid .dir-item').count();
+  await page.locator('.dir-chip[data-filter-target="food"][data-filter="dessert"]').click();
+  await page.locator('#edit-toggle').click();
+  await page.locator('.dir-add[data-arr="food"]').click();
+  await expect(page.locator('#food-grid .dir-item:visible')).toHaveCount(start + 1);
+  await expect(page.locator('#food-count')).toHaveText(`${start + 1} spots`);
+  await page.locator('#food-grid .dir-item').last().locator('.cc-del').click();
+  await expect(page.locator('#food-count')).toHaveText(`${start} spots`);
+});
+
 test('invalid import JSON shows an error and leaves the trip unchanged', async ({ page }) => {
   await page.goto('/');
   const original = (await page.locator('#hero-title').innerText()).trim();
