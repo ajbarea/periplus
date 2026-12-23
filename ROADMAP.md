@@ -4,7 +4,7 @@ Periplus is a fork-it-yourself, offline-first travel-itinerary PWA. **Edit mode*
 
 ## Now (shipped)
 
-- **Single source of truth** — every section's content renders from the `TRIP` object (section headings and intros are still static HTML): directories, calendar, timelines, intel, checklists, venue, contacts. Edit one block, redeploy, it's your trip.
+- **Single source of truth** — every section's content renders from the `TRIP` object (section headings, intros, the Day 1 bag and the heat rule are still static HTML): directories, calendar, timelines, intel, checklists, venue, contacts. Edit one block, redeploy, it's your trip.
 - **Tap-to-navigate** (Google/Apple Maps) and **add-to-calendar** (Google/Apple) on every relevant item.
 - Installable, offline-first, prints clean.
 
@@ -23,7 +23,7 @@ Dates and destination live in `TRIP.meta`, so an import can author an arbitrary 
 - Share a trip via URL or a single JSON file.
 - BYOK AI helper (bring-your-own Claude key) for "plan my week" / suggestions — deferred until there's a clean offline-friendly story.
 - Theme/accent customization inside the editor.
-- **Embedded offline maps — accepted 2026-05-27, for after the demo trip (ended 2026-07-25).** Navigation today is tap-to-open Google/Apple Maps, which needs signal — exactly what fails in the dead zones the app targets. A true in-app offline map (single-file **PMTiles** vector tiles + **MapLibre GL**, no API key, OPFS-stored) closes that gap. This is a **knowingly-accepted exception to the zero-dependency / single-file ethos** (adds `maplibre-gl` + a multi-MB regional tile extract) — scoped deliberately, not a default. research(2026-05): docs.protomaps.com/pmtiles/maplibre, github.com/makinacorpus/maplibre-offline-pmtiles.
+- **Embedded offline maps — accepted 2026-05-27, for after the demo trip (ended 2026-07-25).** Navigation today is tap-to-open Google/Apple Maps, which needs signal — exactly what fails in the dead zones the app targets. A true in-app offline map (single-file **PMTiles** vector tiles + **MapLibre GL**, no API key, OPFS-stored) closes that gap. This is a **knowingly-accepted exception to the zero-dependency / single-file ethos** (adds `maplibre-gl` + a multi-MB regional tile extract) — scoped deliberately, not a default, and not started without an explicit go. research(2026-05): docs.protomaps.com/pmtiles/maplibre, github.com/makinacorpus/maplibre-offline-pmtiles.
 
 ## Invariants
 

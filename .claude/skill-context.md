@@ -37,8 +37,8 @@ Do-not-run (serve / long-running): `npm run serve` (http.server), `uv run zensic
 
 Workflows:
 - `test.yml` — job `e2e`, runs on **every PR** (Playwright). The PR gate.
-- `docs.yml` — job `build` runs on every PR and on pushes to main that touch the site or
-  app; `deploy` runs on main only.
+- `docs.yml` — job `build` runs on every PR and on pushes to main that match its
+  `paths` filter; `deploy` runs on main only.
 - `pin-check.yml` — SHA-pin guard, zizmor and actionlint, PR + push.
 
 Configs a CI failure can trace to:

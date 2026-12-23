@@ -4,7 +4,7 @@ Periplus is built to fork. The trip's content lives in a `TRIP` config block nea
 
 ## Two ways to edit
 - **In the browser.** Tap **Edit** on the live app: change the trip's text in place, add, remove, or reorder entries, whole weeks, and checklist groups, and reorder or hide whole sections. It saves to your device. **Export** copies the whole trip as JSON; **Reset** restores the original.
-- **In source, to fork.** Edit the `TRIP` data below, commit to `main`, and the site and app redeploy. The first time, set **Settings → Pages → Source** to **GitHub Actions** in your fork.
+- **In source, to fork.** Edit the `TRIP` data below, commit to `main`, and the site and app redeploy. The first time, enable workflows in your fork's **Actions** tab and set **Settings → Pages → Source** to **GitHub Actions**.
 
 To start from a trip you edited in the browser, **Export** it, paste the JSON over the `{ … }` in `const TRIP = { … };`, and delete the `TRIP.… = …;` data statements below it, from `TRIP.meta` to `TRIP.packing`. They run later, so any you leave in replaces what you pasted.
 

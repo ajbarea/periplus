@@ -15,8 +15,9 @@ Nothing open.
   Of the no-code items left, this one touches the most code.
 - **Offline maps (PMTiles + MapLibre).** Accepted on 2026-05-27 for after the demo trip, which
   ended on 2026-07-25 (`TRIP.meta`). It breaks the zero-dependency rule on purpose: it adds
-  `maplibre-gl` and a regional tile extract. Not started. The approach and its sources are in
-  ROADMAP, Later.
+  `maplibre-gl` and a regional tile extract. Not started, and it does not start
+  without an explicit go to break that rule. The approach and its sources are in ROADMAP,
+  Later.
 
 ## Verify
 
