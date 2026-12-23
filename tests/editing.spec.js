@@ -127,7 +127,7 @@ test('card CRUD generalizes beyond directories (intel) and persists', async ({ p
   await expect(page.locator('#intel-grid .intel-card')).toHaveCount(start);
 });
 
-// --- Stage 3: the interactive / thin list sections (weeks, checklists, timelines) ---
+// --- The interactive / thin list sections (weeks, checklists, timelines) ---
 // These differ from card grids: weeks/checklists are two-level (a list of
 // accordions, each holding a list of items) and carry per-element wiring
 // (checkbox change, current-week open). CRUD here exercises nested-path edits
@@ -223,7 +223,7 @@ test('timeline rows can be added, reordered, and deleted', async ({ page }) => {
   await expect(rows).toHaveCount(start);
 });
 
-// --- Stage 4: whole weeks & checklist groups ---
+// --- Whole weeks & checklist groups ---
 // Top-level CRUD for the two-level sections. Controls live in the body (a11y:
 // interactive controls must not be nested in a <summary>, which is itself a button).
 
@@ -282,7 +282,7 @@ test('whole checklist groups can be added and deleted, and persist', async ({ pa
   await expect(page.locator('#packing-list details.accordion')).toHaveCount(start);
 });
 
-// --- Stage 5: JSON import (the export ↔ import round-trip) ---
+// --- JSON import (the export ↔ import round-trip) ---
 
 test('a pasted trip loads, persists, and reset restores the original', async ({ page }) => {
   page.on('dialog', (d) => d.accept());

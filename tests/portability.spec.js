@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-// Full-trip portability (Stage 6): trip dates + destination live in TRIP.meta, so an
+// Full-trip portability: trip dates + destination live in TRIP.meta, so an
 // exported trip round-trips its calendar range and live status — import authors an
 // arbitrary trip, not just restores this one's content. Like now-card.spec.js, the
 // "now" widgets read new Date() at eval time, so the clock is fixed BEFORE navigation
@@ -54,7 +54,7 @@ test('imported destination appears in the pre-trip status chip', async ({ page }
 });
 
 test('a trip with no meta falls back to the built-in dates (back-compat)', async ({ page }) => {
-  // An export made before Stage 6 has no `meta`. Importing it must not break the
+  // An export made before `TRIP.meta` existed has none. Importing it must not break the
   // live status — it falls back to the deploy-side default dates.
   await page.clock.setFixedTime(new Date('2026-06-15T12:00:00-04:00')); // mid default trip
   await page.goto('/');
