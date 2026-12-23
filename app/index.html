@@ -58,12 +58,12 @@
   --tap: 44px;
 }
 
-/* Dark theme lives in the screen + prefers-color-scheme block at the end of this stylesheet. */
+/* The dark tokens are in the :root[data-theme="dark"] block at the end of this stylesheet. */
 
 * { box-sizing: border-box; }
 html {
   scroll-behavior: smooth; scroll-padding-top: calc(var(--topbar-h, 50px) + var(--toc-h, 40px) + 8px);
-  /* Allow animating to/from intrinsic sizes (height: auto, etc.) — Baseline-coming */
+  /* Allow animating to/from intrinsic sizes (height: auto, etc.) */
   interpolate-size: allow-keywords;
 }
 body {
@@ -430,7 +430,7 @@ details.accordion > summary .count {
   font-variant-numeric: tabular-nums;
 }
 details.accordion[open]:has(.checklist li.checked) > summary .count {
-  /* :has demo: highlight count when there are checked items inside */
+  /* highlight the count when there are checked items inside */
   color: var(--hike); border-color: color-mix(in oklch, var(--hike) 35%, transparent);
   background: color-mix(in oklch, var(--hike) 10%, var(--surface));
 }
@@ -1192,7 +1192,7 @@ TRIP.calendar = {
   ],
 };
 
-// activity map (yyyy-mm-dd -> {cls, tag})
+// activity map (yyyy-mm-dd -> calendar event)
 const A = (k,v)=>v;
 const activity = {};
 function computeTripState() {
@@ -1367,7 +1367,6 @@ function setNowCard() {
       head.textContent = `Today: ${todayAct.tag}`;
       sub.textContent = "See your week card below for the full plan.";
     } else {
-      // find next activity within 7 days
       const next = findNext(addDays(today, 1));
       if (next) {
         const dd = Math.ceil((next.date - today) / 86400000);
@@ -1472,14 +1471,6 @@ function wireChecklists(){
   });
   applyCheckState();
 }
-
-// ===========================================================================
-// Search + filter (food + outdoor)
-// ===========================================================================
-// ===========================================================================
-// Directory data (single source) + tap-to-navigate
-// ===========================================================================
-
 
 // ---- More trip data (intel / anchors / contacts) ----
 TRIP.intel = [
@@ -2000,8 +1991,8 @@ if ('serviceWorker' in navigator) {
   const saveEdits = () => { try { localStorage.setItem(EDITS_KEY, JSON.stringify(edits)); } catch (e) {} };
   const esc = (s) => (window.CSS && CSS.escape) ? CSS.escape(s) : s.replace(/"/g, '\\"');
 
-  // Stage 2: structural edits (add/delete/reorder) persist the whole array, not a
-  // field diff — indices shift, so a snapshot is the honest unit. Directory field
+  // Structural edits (add/delete/reorder) persist the whole array, not a field
+  // diff, because indices shift. Directory field
   // edits ride along in the same snapshot. LISTS registers each editable array:
   // its grid container, a re-render, and a blank-entry template.
   const ARRAYS_KEY = "periplus.arrays.v1";

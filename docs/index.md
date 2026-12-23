@@ -115,7 +115,7 @@ Fork it
 
 ### Edit in the browser
 
-Tap **Edit** and change any text; add, reorder or remove spots, weeks and checklists.
+Tap **Edit** and change the trip's text; add, reorder or remove spots, weeks and checklists.
 
 </div>
 
@@ -131,7 +131,7 @@ Tap **Edit** and change any text; add, reorder or remove spots, weeks and checkl
 
 ### Drop it in your fork
 
-Paste it over the `TRIP` block in your fork, commit, and your trip deploys.
+Put it in place of the `TRIP` data in your fork, commit, and your trip deploys.
 
 </div>
 

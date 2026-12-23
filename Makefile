@@ -4,7 +4,7 @@
 ## sister repos. Wraps the existing package.json scripts and the docs build.
 ##
 
-.PHONY: help setup serve build test icons clean
+.PHONY: help setup serve build test zizmor actionlint icons clean
 .DEFAULT_GOAL := help
 
 setup:                  ## Install Node + Python deps (npm ci + uv sync)
@@ -19,6 +19,12 @@ build:                  ## Build the Zensical docs site (-> site/)
 
 test:                   ## Run Playwright tests
 	@npm test
+
+zizmor:                 ## zizmor security scan of .github/workflows/
+	@uv run zizmor .github/workflows/
+
+actionlint:             ## actionlint check of .github/workflows/
+	@uv run actionlint
 
 icons:                  ## Regenerate PWA icons
 	@npm run icons

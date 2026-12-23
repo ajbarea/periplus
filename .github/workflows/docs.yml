@@ -24,8 +24,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('docs-pr-{0}', github.ref) || 'pages' }}
@@ -38,6 +36,8 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -61,7 +61,7 @@ jobs:
         run: uv run zensical build --clean
 
       - name: Add the planner app under /app/
-        run: cp -r app site/app
+        run: cp -R app site/app
 
       - name: Configure Pages
         if: github.event_name != 'pull_request'
@@ -76,6 +76,9 @@ jobs:
   deploy:
     needs: build
     if: github.ref == 'refs/heads/main'
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: '${{ steps.deployment.outputs.page_url }}'
