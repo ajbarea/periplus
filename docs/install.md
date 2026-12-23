@@ -1,9 +1,9 @@
 # Install & Use
 
-## Install on your iPhone (iOS 26)
+## Install on your iPhone (iOS 26 or later)
 
 1. Open the [planner](app/) in **Safari** (it's what creates a true standalone app on iOS).
-2. Tap the **Share** button, then **Add to Home Screen**. Leave the "Open as Web App" toggle on (it's the default).
+2. Tap the **Share** button, then **Add to Home Screen**. Make sure **Open as Web App** is on.
 3. Tap **Add**. Periplus now has its own icon and opens full-screen.
 
 !!! tip "Make offline durable"

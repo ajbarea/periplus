@@ -20,9 +20,9 @@ A *periplus* was the ancient mariner's itinerary, a written log of ports and lan
 - **Works offline.** Open it once on signal and a service worker caches everything; after that it runs in airplane mode.
 - **Installs like an app.** Add to Home Screen on iOS or Android: full-screen, its own icon.
 - **Light & dark.** Follows your phone's appearance, with an in-app Auto / Light / Dark toggle.
-- **Tap to navigate.** Every food spot, hike, beach, and your lodging opens in Google or Apple Maps (your choice, remembered).
+- **Tap to navigate.** Every spot in the food and outdoor directories opens in Google or Apple Maps (your choice, remembered).
 - **Searchable directories** with a live match count, a live "today" widget, and persistent checklists.
-- **Edit in the browser.** Tap **Edit** to change any text and add, reorder, or remove anything; export the trip as JSON to back up, share, or fork.
+- **Edit in the browser.** Tap **Edit** to change the trip's text, add, reorder, or remove entries, and reorder or hide whole sections; export the trip as JSON to back up, share, or fork.
 - **One file.** The whole app is a single `index.html` of plain HTML, CSS, and JavaScript.
 
 ## Make it yours
@@ -33,6 +33,7 @@ The trip's content lives in a `TRIP` config block in [`app/index.html`](app/inde
 # The app (static, no build) — serve and test
 npm install
 npx playwright install chromium
+npm run lint                                  # Biome: the app logs warnings and errors only
 npm test                                      # Playwright e2e: offline, directions, editing, render
 python3 -m http.server 5173 --directory app   # preview at http://localhost:5173
 
