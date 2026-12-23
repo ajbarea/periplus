@@ -27,7 +27,7 @@ A status chip counts down to your trip, then tracks which day you're on and what
 Pre-trip prep and packing checklists remember what you've ticked off, saved locally on your device.
 
 ## Edit in the browser
-Tap **Edit** and the trip's text becomes editable, and changes apply at once. Change it in place, and add, remove, or reorder entries: food and outdoor spots, intel, contacts, trip anchors, the plans inside each week, checklist items, timeline steps, and whole weeks or checklist groups. Changes save to your device and survive a reload; **Reset** restores the built-in itinerary. An update to the built-in sample never overwrites a trip you changed.
+Tap **Edit** and the trip's text becomes editable, and changes apply at once. Change it in place, and add, remove, or reorder entries: food and outdoor spots, intel, contacts, trip anchors, the plans inside each week, checklist items, timeline steps, and whole weeks or checklist groups. Changes save to your device and survive a reload; **Reset** restores the built-in itinerary. An update to the built-in sample never overwrites a trip you changed. If your trip cannot be carried over by itself, for example because the device is full, a note offers to show it.
 
 Trip dates, calendar events and a spot's Directions destination are not editable in place: change them in the exported JSON and import it. Section headings are part of the page's HTML, so they change in your fork.
 

@@ -1107,46 +1107,74 @@ details.accordion[open] .acc-progress .fill { display: none; }
 // Saved data. Everything a visitor saves is a change to a trip, so it only means something
 // beside the trip it was made on. Builds up to cache v16 shipped a different sample trip and
 // saved under the V1 names. This build never writes, moves or deletes a V1 key: it copies
-// them once, and never lays V1 edits over the new sample.
+// them, and never lays V1 edits over the new sample.
 //   - V1 holds an imported trip: that trip is complete, so the V1 set is copied as it is.
 //   - V1 holds edits or ticks on the old sample: recoverOldTrip() (in noCodeEditing) rebuilds
-//     that trip from the old app shell still in this device's cache, and stores it as an import.
+//     that trip from the old app page still in this device's cache, and stores it as an import.
+//   - The copy failed, or an old tab saved more after it: offerSavedChanges() shows a note.
+// Only V1_MOVED says the copy is done. Until it matches the V1 data, the note keeps coming back.
 // ===========================================================================
 const KEYS = {
   edits: "periplus.edits.v2", arrays: "periplus.arrays.v2", trip: "periplus.trip.v2",
   sections: "periplus.sections.v2", checks: "periplus.checks.v2",
 };
-const V1_MOVED = "periplus.moved.v2";   // set once the V1 data has been copied
+const V1_MOVED = "periplus.moved.v2";   // v1Print() of the V1 data that was copied
 const V1_KEYS = {
   edits: "periplus.edits.v1", arrays: "periplus.arrays.v1", trip: "periplus.trip.v1", sections: "periplus.sections.v1",
   // Checklist ticks had a per-trip prefix, so find that key by its ending.
   checks: (() => { try { return Object.keys(localStorage).find(k => k.endsWith(":checks:v1")); } catch { return undefined; } })(),
 };
 const OLD_SHELL_CACHE = "periplus-old-shell";   // filled by sw.js when it replaces an old build
-function readV1(name){
-  try { const v = JSON.parse(localStorage.getItem(V1_KEYS[name])); return v && typeof v === "object" ? v : null; } catch { return null; }
+function readSaved(key){
+  try { const v = JSON.parse(localStorage.getItem(key)); return v && typeof v === "object" && !Array.isArray(v) ? v : null; } catch { return null; }
 }
-function copyV1(names){
-  for (const n of names) {
-    const raw = V1_KEYS[n] && localStorage.getItem(V1_KEYS[n]);
-    if (raw != null) localStorage.setItem(KEYS[n], raw);
-  }
+const readV1 = (name) => readSaved(V1_KEYS[name]);
+const rawV1 = (name) => V1_KEYS[name] ? localStorage.getItem(V1_KEYS[name]) : null;
+// Does this set of keys hold a trip, an edit or a tick, and not just empty objects?
+function holdsWork(keys){
+  return [keys.trip, keys.edits, keys.arrays].some(k => Object.keys(readSaved(k) || {}).length > 0)
+    || Object.values(readSaved(keys.checks) || {}).some(Boolean);
 }
-// "none" | "copied" | "recover" (edits or ticks on the old sample, handled after the first render)
+// A short fingerprint of the V1 data. A tab still running the old build can go on saving there.
+function v1Print(){
+  const all = JSON.stringify(["trip", "edits", "arrays", "checks"].map(rawV1));
+  let h = 5381;
+  for (let i = 0; i < all.length; i++) h = (Math.imul(h, 33) ^ all.charCodeAt(i)) | 0;
+  return all.length + ":" + h;
+}
+// Replace what this build has saved with the V1 data, all of it or none. `trip` is JSON for a trip
+// with the V1 edits already in it; without one, V1 has a whole trip of its own.
+function moveV1(print, trip, sections = true){
+  const next = trip == null
+    ? { trip: rawV1("trip"), edits: rawV1("edits"), arrays: rawV1("arrays") }
+    : { trip };
+  next.checks = rawV1("checks");
+  if (sections) next.sections = rawV1("sections");
+  const before = Object.keys(KEYS).map(n => [n, localStorage.getItem(KEYS[n])]);
+  const put = (pairs) => {
+    for (const k of Object.values(KEYS)) localStorage.removeItem(k);
+    for (const [n, raw] of pairs) if (raw != null) localStorage.setItem(KEYS[n], raw);
+  };
+  try { put(Object.entries(next)); localStorage.setItem(V1_MOVED, print); }
+  catch (e) { put(before); throw e; }
+}
+// "none" | "recover" (rebuild after the first render) | "offer" (show the note)
 const v1State = (() => {
   try {
-    if (localStorage.getItem(V1_MOVED)) return "none";
-    if ([KEYS.edits, KEYS.arrays, KEYS.trip].some(k => localStorage.getItem(k) != null)) return "none";
-    const trip = readV1("trip");
-    if (trip && !Array.isArray(trip)) {
-      try { copyV1(Object.keys(KEYS)); localStorage.setItem(V1_MOVED, "1"); return "copied"; }
-      catch (e) { Object.values(KEYS).forEach(k => localStorage.removeItem(k)); throw e; }
+    const moved = localStorage.getItem(V1_MOVED);
+    if (!holdsWork(V1_KEYS)) {
+      if (!moved && rawV1("sections")) {   // section order holds no trip content, so it suits any trip
+        if (localStorage.getItem(KEYS.sections) == null) localStorage.setItem(KEYS.sections, rawV1("sections"));
+        localStorage.setItem(V1_MOVED, v1Print());
+      }
+      return "none";
     }
-    const some = (o) => !!o && Object.keys(o).length > 0;
-    if (some(readV1("edits")) || some(readV1("arrays")) || Object.values(readV1("checks") || {}).some(Boolean)) return "recover";
-    if (readV1("sections")) { copyV1(["sections"]); localStorage.setItem(V1_MOVED, "1"); }   // section order holds no trip content
-  } catch (e) { console.warn("periplus: saved data from an earlier version was not copied", e); }
-  return "none";
+    if (moved === v1Print()) return "none";
+    if (moved || holdsWork(KEYS)) return "offer";   // never replace newer work without asking
+    if (!readV1("trip")) return "recover";
+  } catch { return "none"; }   // no storage at all
+  try { moveV1(v1Print()); return "none"; }
+  catch (e) { console.warn("periplus: the trip from an earlier version was not copied", e); return "offer"; }
 })();
 if (v1State === "recover") document.documentElement.classList.add("recovering");   // hides the page until recoverOldTrip() decides
 
@@ -1243,7 +1271,7 @@ TRIP.calendar = {
     { date:day(7),  cls:"hike",     tag:"Granite",    title:"Hike: Enchanted Rock",                loc:"Enchanted Rock State Natural Area, TX", note:"Summit Trail (0.8 mi up). Reserve a day pass first." },
     { date:day(8),  cls:"city",     tag:"Lockhart",   title:"Barbecue day in Lockhart",            loc:"Lockhart, TX", note:"Two pits, one shared plate at each." },
     { date:day(10), cls:"rest",     tag:"Tea garden", title:"Sketching at the Japanese Tea Garden", loc:"Japanese Tea Garden, San Antonio, TX", note:"" },
-    { date:day(12), cls:"city",     tag:"Museum",     title:"Museum after class",                      loc:"San Antonio Museum of Art, San Antonio, TX", note:"Check the closing time first." },
+    { date:day(12), cls:"city",     tag:"Museum",     title:"Half day, then the museum",                   loc:"San Antonio Museum of Art, San Antonio, TX", note:"Check the closing time first." },
     { date:day(14), cls:"beach",    tag:"Gulf",       title:"Beach: Mustang Island",               loc:"Mustang Island State Park, TX", note:"Overnight in Port Aransas." },
     { date:day(15), cls:"beach",    tag:"Padre",      title:"Beach: Padre Island, then home",      loc:"Padre Island National Seashore, TX", note:"Malaquite Beach in the morning, back by dinner." },
     { date:day(17), cls:"rest",     tag:"Rest",       title:"Laundry and an early night",          loc:"", note:"" },
@@ -1251,7 +1279,7 @@ TRIP.calendar = {
     { date:day(20), cls:"mountain", tag:"Stars",      title:"Davis Mountains + Star Party",        loc:"McDonald Observatory, TX", note:"Skyline Drive Trail by day, telescopes by night." },
     { date:day(21), cls:"mountain", tag:"Big Bend",   title:"Big Bend: Santa Elena Canyon",        loc:"Big Bend National Park, TX", note:"Almost no signal in the park. This page still works." },
     { date:day(22), cls:"mountain", tag:"Drive back", title:"Drive back to San Antonio",           loc:"San Antonio, TX", note:"" },
-    { date:day(24), cls:"rest",     tag:"Garden",     title:"Slow evening at the Botanical Garden", loc:"San Antonio Botanical Garden, TX", note:"" },
+    { date:day(24), cls:"rest",     tag:"River",      title:"Slow evening on the River Walk",       loc:"San Antonio River Walk, TX", note:"" },
     { date:day(26), cls:"city",     tag:"Print show", title:"Print show at the studio",            loc:"San Antonio, TX", note:"Everyone hangs one poster. Bring cupcakes." },
     { date:day(27), cls:"rest",     tag:"Pack",       title:"Pack the prints flat",                loc:"", note:"" },
     { date:day(28), cls:"travel",   tag:"Home",       title:"Check out and drive home",            loc:"San Antonio, TX", note:"Austin is on the way: time for a swim." },
@@ -1607,7 +1635,7 @@ TRIP.overview = [
   { label:"House rules", value:"One barbecue pit a day. Two on Sundays.", small:"Hikes, beaches, barbecue, dark skies" },
 ];
 function renderHero(){
-  const t = document.getElementById("hero-title"); if (t) t.textContent = TRIP.title || "";
+  const t = document.getElementById("hero-title"); if (t) t.innerHTML = TRIP.title || "";
   const s = document.getElementById("hero-sub"); if (s) s.innerHTML = TRIP.subtitle || "";
   const g = document.getElementById("kv-grid"); if (!g) return;
   g.innerHTML = (TRIP.overview || []).map((k, i) => `<div class="kv"><span class="label" data-edit="overview.${i}.label">${k.label}</span><span class="value" data-edit="overview.${i}.value">${k.value}</span><span class="small" data-edit="overview.${i}.small">${k.small}</span></div>`).join("");
@@ -1615,7 +1643,7 @@ function renderHero(){
 renderHero();
 
 TRIP.venue = {
-  commute: "<strong>Bike if it is dry.</strong> The studio is about 2 miles from The Heron Yard, 12 minutes by bike. Driving takes as long once you have parked.",
+  commute: "<strong>Bike if it is dry.</strong> Ottilie lends two. The studio is about 2 miles from The Heron Yard, 12 minutes by bike. Driving takes as long once you have parked.",
   rows: [
     { k: "Host", v: "Desmond Vale, Thistle &amp; Tympan" },
     { k: "Dress code", v: "Closed-toe shoes and a shirt you do not love. Ink wins every argument." },
@@ -1636,14 +1664,14 @@ renderVenue();
 TRIP.weeks = [
   { start:day(1), end:day(8), n:1, dates:`${md(1)} – ${md(8)}`, title:"Ink and granite", tag:"hike", tagLabel:"Hike", items:[
     `<b>Weekday lunch</b>: W.D. Deli, or Schilo's for the Reuben`,
-    `<b>${dmd(5)}</b>: rent bikes after class and ride the river trail between the missions`,
+    `<b>${dmd(5)}</b>: after class, ride the river trail between the missions`,
     `<b>${dmd(7)}</b>: Enchanted Rock, up the Summit Trail early, then lunch at Cooper's in Llano`,
     `<b>${dmd(8)}</b>: Lockhart. Black's first, Kreuz Market second, nap third`,
   ]},
   { start:day(9), end:day(15), n:2, dates:`${md(9)} – ${md(15)}`, title:"Gulf weekend", tag:"beach", tagLabel:"Beach", items:[
     `<b>Weekday breakfast</b>: Mi Tierra once, and bring back a bag of pan dulce for the studio`,
     `<b>${dmd(10)}</b>: sketch letterforms at the Japanese Tea Garden after class`,
-    `<b>${dmd(12)}</b>: San Antonio Museum of Art, then dinner by the river`,
+    `<b>${dmd(12)}</b>: half day at the studio. San Antonio Museum of Art, then dinner by the river`,
     `<b>${dmd(14)}</b>: drive to the coast (~3 hr), take the ferry, swim at Mustang Island, sleep in Port Aransas`,
     `<b>${dmd(15)}</b>: Malaquite Beach on Padre Island in the morning. If the Gulf is rough, Rockport Beach instead. Home by dinner`,
   ]},
@@ -1656,9 +1684,9 @@ TRIP.weeks = [
   ]},
   { start:day(23), end:day(28), n:4, dates:`${md(23)} – ${md(28)}`, title:"Last prints", tag:"travel", tagLabel:"Travel", items:[
     `<b>Weekday lunch</b>: go back to your favorite and order the other thing`,
-    `<b>${dmd(24)}</b>: slow evening at the Botanical Garden`,
+    `<b>${dmd(24)}</b>: slow evening on the River Walk, sketchbook in hand`,
     `<b>${dmd(26)}</b>: print show at the studio. Cupcakes from Bird Bakery`,
-    `<b>${dmd(27)}</b>: pack the prints flat, return the bikes`,
+    `<b>${dmd(27)}</b>: pack the prints flat, leave the bikes in the shed`,
     `<b>${dmd(28)}</b>: check out and drive home. Austin is on the way: Barton Springs, then Amy's`,
   ]},
 ];
@@ -2265,6 +2293,7 @@ if ('serviceWorker' in navigator) {
       padding:.8rem 1rem; border:1px solid var(--border,#e5e7eb); border-left:4px solid var(--brand,#2563eb); border-radius:10px;
       background:var(--surface,#fff); color:var(--ink,#111); font-size:.9rem; }
     .v1-note span{ flex:1; min-width:14rem; }
+    .v1-note .edit-err{ flex:1 0 100%; margin:0; color:inherit; }
     .v1-note button{ font:inherit; font-weight:600; padding:.5rem .9rem; border-radius:8px; cursor:pointer;
       border:1px solid var(--border,#e5e7eb); background:var(--surface,#fff); color:var(--ink,#111); }
     @keyframes sheet-up{ from{ transform:translateY(100%); } to{ transform:translateY(0); } }
@@ -2455,24 +2484,31 @@ if ('serviceWorker' in navigator) {
   // -------------------------------------------------------------------------
   async function oldShellTrip(){
     if (!window.caches) return null;
-    for (const name of await caches.keys()){
-      if (!/^periplus-/.test(name)) continue;
-      const res = await caches.match("./", { cacheName: name });
-      const html = res ? await res.text() : "";
-      if (!html.includes(V1_KEYS.edits) || html.includes(KEYS.edits)) continue;   // not an old build
-      const frame = document.createElement("iframe");
-      frame.hidden = true;
-      frame.srcdoc = html;
-      const loaded = new Promise(r => { frame.onload = r; });
-      document.body.appendChild(frame);
-      try {
-        await loaded;
-        const trip = frame.contentWindow.TRIP;
-        if (trip && trip.title) return JSON.stringify(trip);
-      } finally { frame.remove(); }
+    // sw.js may be moving the old page while this runs, so look again until the list holds still.
+    for (let seen = "";;){
+      const names = await caches.keys();
+      if (names.join() === seen) return null;
+      seen = names.join();
+      for (const name of names){
+        if (!/^periplus-/.test(name)) continue;
+        const res = await caches.match("./", { cacheName: name });
+        const html = res ? await res.text() : "";
+        if (!html.includes(V1_KEYS.edits) || html.includes(KEYS.edits)) continue;   // not an old build
+        const frame = document.createElement("iframe");
+        frame.hidden = true;
+        frame.srcdoc = html;
+        const loaded = new Promise(r => { frame.onload = r; });
+        document.body.appendChild(frame);
+        try {
+          await loaded;
+          const trip = frame.contentWindow.TRIP;
+          if (trip && "title" in trip) return JSON.stringify(trip);
+        } finally { frame.remove(); }
+      }
     }
-    return null;
   }
+  const oldTrip = (ms) => Promise.race([oldShellTrip(), new Promise(r => setTimeout(r, ms, null))])
+    .catch(e => { console.warn("periplus: the earlier trip could not be rebuilt", e); return null; });
   // Without the old shell, only what the visitor changed is known. Lists were saved whole and
   // come back whole; a lone edited line comes back as an intel card, since its surroundings are gone.
   function savedChangesOnly(){
@@ -2487,42 +2523,53 @@ if ('serviceWorker' in navigator) {
     trip.layout = { hidden: SECTION_DEFS.map(d => d.id).filter(id => !(parts[id] || trip[id] || []).length) };
     return JSON.stringify(trip);
   }
-  function offerSavedChanges(){
+  async function offerSavedChanges(){
+    const lines = ["trip", "edits", "arrays"].some(n => Object.keys(readV1(n) || {}).length);
+    if (!lines && !(window.caches && await caches.has(OLD_SHELL_CACHE))) return;   // ticks alone show nothing without their trip
     const note = document.createElement("div");
     note.id = "v1-note"; note.className = "v1-note"; note.setAttribute("role", "status");
-    note.innerHTML = '<span>You changed the sample trip in an earlier version. Those changes are still saved on this device, but this sample is a different trip.</span>'
-      + '<button type="button" id="v1-show">Show my changes</button><button type="button" id="v1-keep">Not now</button>';
+    note.innerHTML = '<span>Changes you made in an earlier version are saved on this device, but they are not in the trip shown here.</span>'
+      + '<button type="button" id="v1-show">Show my changes</button><button type="button" id="v1-keep">Not now</button>'
+      + '<p id="v1-err" class="edit-err" hidden role="alert"></p>';
     document.querySelector("main").before(note);
+    const show = document.getElementById("v1-show"), err = document.getElementById("v1-err");
     document.getElementById("v1-keep").addEventListener("click", () => note.remove());
-    document.getElementById("v1-show").addEventListener("click", () => {
-      try { copyV1(["checks"]); } catch (e) {}
-      if (importTrip(savedChangesOnly())) return;
-      try { localStorage.setItem(V1_MOVED, "1"); } catch (e) {}
-      note.remove();
+    show.addEventListener("click", async () => {
+      if (holdsWork(KEYS) && !confirm("Replace the trip shown here with your earlier one? Edits and ticks made here will be lost. To keep a copy of the edits, cancel, tap Edit, then Export.")) return;
+      show.disabled = true; err.hidden = true;
+      try {
+        const print = v1Print(), whole = !!readV1("trip");
+        const trip = whole ? null : await oldTrip(20000);
+        if (whole || trip) moveV1(print, trip);
+        else if (lines) moveV1(print, savedChangesOnly(), false);
+        else throw new Error("no old page to rebuild from");
+        location.reload();
+      } catch (e) {
+        console.warn("periplus: the earlier changes could not be shown", e);
+        err.textContent = "That did not work. Nothing was changed. This device may be short on storage: free some space, then try again.";
+        err.hidden = false; show.disabled = false;
+      }
     });
   }
   async function recoverOldTrip(){
-    const page = document.documentElement.classList;
-    let json = null;
+    const print = v1Print();
+    const trip = await oldTrip(5000);
     try {
-      json = await Promise.race([oldShellTrip(), new Promise(r => setTimeout(r, 5000, null))]);
-      if (json) {
-        localStorage.setItem(KEYS.trip, json);
-        copyV1(["sections", "checks"]);
-        localStorage.setItem(V1_MOVED, "1");
+      if (trip) {
+        if (!localStorage.getItem(V1_MOVED)) moveV1(print, trip);   // set: another tab got here first
         location.reload();
         return;
       }
-    } catch (e) {
-      console.warn("periplus: the earlier trip could not be rebuilt", e);
-      try { localStorage.removeItem(KEYS.trip); } catch (e2) {}
-    }
-    page.remove("recovering");
-    try { if (localStorage.getItem(KEYS.sections) == null) { copyV1(["sections"]); loadLayout(); applyLayout(); } } catch (e) {}
-    if (["edits", "arrays"].some(n => Object.keys(readV1(n) || {}).length)) offerSavedChanges();
+    } catch (e) { console.warn("periplus: the earlier trip could not be stored", e); }
+    document.documentElement.classList.remove("recovering");
+    try {
+      const own = rawV1("sections");
+      if (own && localStorage.getItem(KEYS.sections) == null) { localStorage.setItem(KEYS.sections, own); loadLayout(); applyLayout(); }
+    } catch (e) {}
+    offerSavedChanges();
   }
   if (v1State === "recover") recoverOldTrip();
-  else if (window.caches) caches.delete(OLD_SHELL_CACHE).catch(() => {});   // nothing left to rebuild
+  else if (v1State === "offer") offerSavedChanges();
 })();
 </script>
 </body>

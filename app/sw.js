@@ -1,7 +1,7 @@
 const CACHE = 'periplus-v17';
 // Builds up to v16 shipped a different sample trip. Their cached './' page is the only copy of it
 // on the device, and the app needs it once to rebuild a trip somebody edited, so keep it aside.
-// The app deletes this cache when nothing is left to rebuild (index.html, recoverOldTrip).
+// It stays, because a tab left open on the old build can still save edits. A later release can drop it.
 const OLD_SHELL_CACHE = 'periplus-old-shell';
 const LAST_OLD_BUILD = 16;
 async function keepOldShell() {

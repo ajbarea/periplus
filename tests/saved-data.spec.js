@@ -30,12 +30,12 @@ const pageText = (page) => page.evaluate(() => document.querySelector('.hero').t
 const v1Now = (page) => page.evaluate((keys) => Object.fromEntries(keys.map((k) => [k, localStorage.getItem(k)])), Object.keys(V1));
 
 // Put an old install's data on the origin without running the app.
-async function seed(page, data, { shell = true, cache = 'periplus-v16' } = {}) {
+async function seed(page, data, { shell = OLD_SHELL, cache = 'periplus-v16' } = {}) {
   await page.goto('/icons/icon.svg');
   await page.evaluate(async ([entries, html, name]) => {
     for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, v);
     if (html) await (await caches.open(name)).put(new URL('/', location).href, new Response(html, { headers: { 'content-type': 'text/html' } }));
-  }, [data, shell ? OLD_SHELL : null, cache]);
+  }, [data, shell, cache]);
 }
 
 test('an edited old sample comes back whole, and every old key stays byte for byte', async ({ page }) => {
@@ -53,7 +53,7 @@ test('an edited old sample comes back whole, and every old key stays byte for by
 
   await page.reload();
   await expect(page.locator('#hero-title')).toHaveText('My Title');
-  expect(await page.evaluate(() => caches.keys())).not.toContain('periplus-old-shell');
+  await expect(page.locator('#v1-note')).toHaveCount(0);
 });
 
 test('Reset leaves the old trip for the new sample, without the old ticks or keys changing', async ({ page }) => {
@@ -68,7 +68,15 @@ test('Reset leaves the old trip for the new sample, without the old ticks or key
   await expect(page.locator('#hero-title')).toHaveText('A Letterpress Month in Texas');
   expect(await pageText(page)).not.toMatch(/Old (Diner|Hill|week|bag)|old (value|plan|item)|My Diner/);
   await expect(page.locator('ul.checklist input:checked')).toHaveCount(0);
+  await expect(page.locator('#v1-note')).toHaveCount(0);
   expect(await v1Now(page)).toEqual(V1);
+
+  // A tab still on the old build saves again: offered, since Reset chose the sample. Reset keeps ticks, so
+  // drop them here to show that the choice alone is enough.
+  await page.evaluate(() => { localStorage.removeItem('periplus.checks.v2'); localStorage.setItem('periplus.edits.v1', '{"title":"Later Title"}'); });
+  await page.reload();
+  await expect(page.locator('#v1-note')).toBeVisible();
+  await expect(page.locator('#hero-title')).toHaveText('A Letterpress Month in Texas');
 });
 
 test('ticks alone also bring the old trip back', async ({ page }) => {
@@ -98,7 +106,7 @@ test('an old copy nobody changed shows the new sample', async ({ page }) => {
 });
 
 test('without the old page, the sample stays clean and the saved changes are one tap away', async ({ page }) => {
-  await seed(page, V1, { shell: false });
+  await seed(page, V1, { shell: null });
   await page.goto('/');
   await expect(page.locator('#hero-title')).toHaveText('A Letterpress Month in Texas');
   await expect(page.locator('#v1-note')).toBeVisible();
@@ -115,16 +123,160 @@ test('without the old page, the sample stays clean and the saved changes are one
   await expect(page.locator('#hero-title')).toHaveText('My Title');
 });
 
-test('the new service worker keeps the old page until the app has used it', async ({ page }) => {
-  await seed(page, V1, { cache: 'periplus-v9' });
-  await page.evaluate(async () => {
-    const reg = await navigator.serviceWorker.register('/sw.js');
-    const sw = reg.installing || reg.waiting || reg.active;
-    if (sw.state !== 'activated') await new Promise((r) => sw.addEventListener('statechange', () => { if (sw.state === 'activated') r(); }));
+const title = (page) => page.locator('#hero-title');
+const editTitle = async (page, text) => {
+  await page.locator('#edit-toggle').click();
+  await title(page).fill(text);
+  await title(page).press('Enter');
+  await page.locator('#edit-done').click();
+};
+// Fail writes to one key, as a full device does, until the test says otherwise.
+const fillStorage = (page, key) => page.addInitScript((k) => {
+  const set = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (name, value) {
+    if (name === k && !sessionStorage.getItem('freed')) throw new DOMException('full', 'QuotaExceededError');
+    return set.call(this, name, value);
+  };
+}, key);
+const freeStorage = (page) => page.evaluate(() => sessionStorage.setItem('freed', '1'));
+const v2Now = (page) => page.evaluate(() => Object.fromEntries(Object.entries(localStorage).filter(([k]) => k.endsWith('.v2'))));
+
+test('a title with an ampersand reads the same after the move', async ({ page }) => {
+  await seed(page, { 'periplus.edits.v1': '{"title":"Tom &amp; Ann"}' });
+  await page.goto('/');
+  await expect(title(page)).toHaveText('Tom & Ann');
+});
+
+test('a cleared title does not stop the rebuild', async ({ page }) => {
+  await seed(page, { 'periplus.edits.v1': '{"title":""}' });
+  await page.goto('/');
+  await expect(page.locator('#outdoor-grid')).toContainText('Old Hill');
+  await expect(title(page)).toHaveText('');
+});
+
+test('a full device: nothing half moved, and new edits never cut off the old ones', async ({ page }) => {
+  page.on('dialog', (d) => d.accept());
+  await fillStorage(page, 'periplus.checks.v2');                              // the trip fits, the ticks after it do not
+  await seed(page, V1);
+  await page.goto('/');
+  await expect(title(page)).toHaveText('A Letterpress Month in Texas');
+  await expect(page.locator('#v1-note')).toBeVisible();
+  await expect(page.locator('#calendar')).toBeHidden();                       // the section choices still apply
+  expect(Object.keys(await v2Now(page))).toEqual(['periplus.sections.v2']);
+
+  await editTitle(page, 'New work');
+  await page.locator('#v1-show').click();
+  await expect(page.locator('#v1-err')).toBeVisible();
+  await page.reload();
+  await expect(title(page)).toHaveText('New work');                          // the failed try put it back
+  await expect(page.locator('#v1-note')).toBeVisible();
+
+  await freeStorage(page);
+  await page.reload();
+  await expect(title(page)).toHaveText('New work');                          // room now, but new work is never replaced unasked
+  await page.locator('#v1-show').click();
+  await expect(title(page)).toHaveText('My Title');
+  await expect(page.locator('#outdoor-grid')).toContainText('Old Hill');      // the whole trip, not only the changes
+  await expect(page.locator('#d1')).toBeChecked();
+  await expect(page.locator('#v1-note')).toHaveCount(0);
+  expect(await v1Now(page)).toEqual(V1);
+});
+
+test('an imported trip that does not fit is offered, not dropped', async ({ page }) => {
+  await fillStorage(page, 'periplus.edits.v2');                               // fails after the trip itself was written
+  await seed(page, { 'periplus.trip.v1': '{"title":"Lisbon","weeks":[],"food":[]}', 'periplus.edits.v1': '{"title":"Lisbon, edited"}' });
+  await page.goto('/');
+  await expect(title(page)).toHaveText('A Letterpress Month in Texas');
+  await expect(page.locator('#v1-note')).toBeVisible();
+  expect(await v2Now(page)).toEqual({});
+  await freeStorage(page);
+  await page.locator('#v1-show').click();
+  await expect(title(page)).toHaveText('Lisbon, edited');
+});
+
+test('Show my changes asks before it replaces new work', async ({ page }) => {
+  await seed(page, V1, { shell: null });
+  await page.goto('/');
+  await editTitle(page, 'New work');
+  const before = await v2Now(page);
+  let asked = 0;
+  page.once('dialog', (d) => { asked++; d.dismiss(); });
+  await page.locator('#v1-show').click();
+  expect(asked).toBe(1);
+  await expect(title(page)).toHaveText('New work');
+  expect(await v2Now(page)).toEqual(before);
+  page.once('dialog', (d) => d.accept());
+  await page.locator('#v1-show').click();
+  await expect(title(page)).toHaveText('My Title');
+});
+
+test('edits saved later by a tab still on the old build are offered', async ({ page }) => {
+  page.on('dialog', (d) => d.accept());
+  await seed(page, V1, { cache: 'periplus-old-shell' });
+  await page.goto('/');
+  await expect(title(page)).toHaveText('My Title');
+  await page.evaluate(() => localStorage.setItem('periplus.edits.v1', '{"title":"Later Title"}'));
+  await page.reload();
+  await expect(title(page)).toHaveText('My Title');
+  await page.locator('#v1-show').click();
+  await expect(title(page)).toHaveText('Later Title');
+  await expect(page.locator('#outdoor-grid')).toContainText('Old Hill');
+  await expect(page.locator('#v1-note')).toHaveCount(0);
+});
+
+test('the rebuild finds the old page even while the worker moves it', async ({ page }) => {
+  await page.addInitScript(() => {
+    const keys = caches.keys.bind(caches);
+    caches.keys = async () => {
+      const names = await keys();
+      if (names.includes('periplus-v16')) {                                   // the worker acts right after this list was read
+        await (await caches.open('periplus-old-shell')).put('./', await (await caches.open('periplus-v16')).match('./'));
+        await caches.delete('periplus-v16');
+      }
+      return names;
+    };
   });
+  await seed(page, V1);
+  await page.goto('/');
+  await expect(title(page)).toHaveText('My Title');
+});
+
+test('an old page that never finishes: hidden while waiting, then the sample and the note', async ({ page }) => {
+  await page.route('**/never.png', () => {});
+  await seed(page, V1, { shell: OLD_SHELL + '<img src="/never.png">' });
+  await page.goto('/', { waitUntil: 'commit' });
+  await expect(page.locator('html')).toHaveClass(/recovering/);
+  await expect(page.locator('body')).toHaveCSS('visibility', 'hidden');
+  await expect(page.locator('#v1-note')).toBeVisible({ timeout: 8000 });
+  await expect(title(page)).toBeVisible();
+  await expect(title(page)).toHaveText('A Letterpress Month in Texas');
+});
+
+const activate = (page) => page.evaluate(async () => {
+  const reg = await navigator.serviceWorker.register('/sw.js');
+  const sw = reg.installing || reg.waiting || reg.active;
+  if (sw.state !== 'activated') await new Promise((r) => sw.addEventListener('statechange', () => { if (sw.state === 'activated') r(); }));
+});
+
+test('the new service worker keeps the newest old page for the app', async ({ page }) => {
+  await seed(page, V1, { cache: 'periplus-v9', shell: OLD_SHELL.replace('Old Hill', 'Older Hill') });
+  await seed(page, V1, { cache: 'periplus-v16' });
+  await activate(page);
   const names = await page.evaluate(() => caches.keys());
   expect(names).toContain('periplus-old-shell');
   expect(names).not.toContain('periplus-v9');
+  expect(names).not.toContain('periplus-v16');
   await page.goto('/');
-  await expect(page.locator('#hero-title')).toHaveText('My Title');
+  await expect(title(page)).toHaveText('My Title');
+  await expect(page.locator('#outdoor-grid')).toContainText('Old Hill');
+});
+
+test('the new service worker does not store an old page from the HTTP cache', async ({ page, context }) => {
+  const asked = [];
+  context.on('request', (r) => { if (r.serviceWorker()) asked.push(r.allHeaders().then((h) => [new URL(r.url()).pathname, h['cache-control']])); });
+  await page.goto('/icons/icon.svg');
+  await activate(page);
+  const headers = Object.fromEntries(await Promise.all(asked));
+  expect(headers['/']).toBe('no-cache');
+  expect(headers['/index.html']).toBe('no-cache');
 });
