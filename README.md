@@ -1,12 +1,20 @@
+<div align="center">
+
+<img src="docs/assets/og.jpg" width="800" alt="A dashed route across a dark contour map, from a blue pin to an amber one">
+
 # Periplus
 
 **An offline-first, installable travel-itinerary planner you can fork for your own multi-week trip.**
 
+[![Tests](https://github.com/ajbarea/periplus/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/ajbarea/periplus/actions/workflows/test.yml)
+[![Docs](https://github.com/ajbarea/periplus/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/ajbarea/periplus/actions/workflows/docs.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 [**Live planner →**](https://ajbarea.github.io/periplus/app/) &nbsp;·&nbsp; [**Docs →**](https://ajbarea.github.io/periplus/)
 
-A *periplus* was the ancient mariner's itinerary, a written log of ports and landmarks along a voyage. This one is a progressive web app: install it to your home screen and the whole itinerary works offline, in the dead zones where cell coverage drops. The live demo is a real 8-week North Carolina summer residency.
+</div>
 
-![Periplus](docs/assets/og.jpg)
+A *periplus* was the ancient mariner's itinerary, a written log of ports and landmarks along a voyage. This one is a progressive web app: install it to your home screen and the whole itinerary works offline, in the dead zones where cell coverage drops. The live demo is a real 8-week North Carolina summer residency.
 
 ## What it does
 - **Works offline.** Open it once on signal and a service worker caches everything; after that it runs in airplane mode.
