@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafaf9">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1117">
-<title>AJ's NC Summer Residency — June &amp; July 2026</title>
+<title>Periplus: your whole trip, offline</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,7 +13,7 @@
      white status text that stays white over our light topbar (unreadable) and renders under the notch. -->
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Periplus">
-<meta name="description" content="An offline-first, installable travel-itinerary planner. The live demo is an 8-week North Carolina summer residency: food, hikes, beaches, week by week, all offline-ready.">
+<meta name="description" content="An offline-first, installable travel-itinerary planner. The live demo is a sample month in Texas: food, hikes, beaches, week by week, all offline-ready.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Periplus">
 <meta property="og:title" content="Periplus: the live planner">
@@ -844,6 +844,8 @@ details.accordion[open] .acc-progress .fill { display: none; }
 :root[data-theme="dark"] .dir-go { color: var(--brand-2); }
 :root[data-theme="dark"] .cal-chip.hike{background:#1f7a34} :root[data-theme="dark"] .cal-chip.beach{background:#0c7489} :root[data-theme="dark"] .cal-chip.mountain{background:#7048e8} :root[data-theme="dark"] .cal-chip.city{background:#be2a63} :root[data-theme="dark"] .cal-chip.travel{background:#1c64c4} :root[data-theme="dark"] .cal-chip.rest{background:#566372}
 :root[data-theme="dark"] footer.foot .brand-mark { filter: invert(1); }
+/* An earlier version's saved trip is being rebuilt: show nothing until it is decided. */
+.recovering body{ visibility:hidden; }
 </style>
 <script>
 /* Resolve theme before first paint (no flash). Choice ("auto"|"light"|"dark") persists in
@@ -862,7 +864,7 @@ details.accordion[open] .acc-progress .fill { display: none; }
 <!-- Sticky top bar -->
 <header class="topbar">
   <div class="topbar-inner">
-    <span class="brand-pill"><span class="dot"></span>AJ &middot; NC Summer Residency</span>
+    <span class="brand-pill"><span class="dot"></span>Periplus</span>
     <span id="status-chip" class="status-chip pre">Loading…</span>
     <button id="share-btn" class="share-btn" type="button" aria-label="Share this itinerary" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.6 13.5l6.8 3M15.4 7.5l-6.8 3"/></svg>
@@ -879,8 +881,8 @@ details.accordion[open] .acc-progress .fill { display: none; }
 
 <!-- Hero -->
 <section class="hero" id="overview" aria-label="Overview">
-  <h1 id="hero-title" data-edit="title">North Carolina Summer Residency</h1>
-  <p class="sub" id="hero-sub" data-edit="subtitle">SCADS Research Residency &middot; NC State LAS &middot; <strong>Sun May 31 → Sat Jul 25, 2026</strong></p>
+  <h1 id="hero-title" data-edit="title"></h1>
+  <p class="sub" id="hero-sub" data-edit="subtitle"></p>
 
   <aside class="now-card" id="now-card" aria-live="polite">
     <span class="now-ico" aria-hidden="true">
@@ -926,7 +928,7 @@ details.accordion[open] .acc-progress .fill { display: none; }
       <h2>Critical Intel</h2>
     </summary>
     <div class="body">
-      <p class="lede">Late-May 2026 research turned up items that change the math on this trip. Color-coded by type: red = risk, green = opportunity, blue = info.</p>
+      <p class="lede">What could change the plan. Red is a risk, green an opportunity, blue is good to know.</p>
       <div class="intel-grid" id="intel-grid"></div>
     </div>
   </details>
@@ -934,16 +936,16 @@ details.accordion[open] .acc-progress .fill { display: none; }
 
 <hr class="div">
 
-<!-- 8-week calendar -->
+<!-- Calendar -->
 <section id="calendar">
-  <h2>The 8 Weeks at a Glance <span class="badge">Calendar</span></h2>
+  <h2>The Trip at a Glance <span class="badge">Calendar</span></h2>
   <p class="lede">Color-coded by what's happening, with today highlighted. <strong>Tap any event to add it to Google or Apple Calendar.</strong></p>
 
   <div class="cal-legend">
     <span class="swatch"><i style="background:var(--brand)"></i> Travel day</span>
     <span class="swatch"><i style="background:var(--hike)"></i> Hike / parks</span>
     <span class="swatch"><i style="background:var(--beach)"></i> Beach</span>
-    <span class="swatch"><i style="background:var(--mountain)"></i> Mountains (Asheville)</span>
+    <span class="swatch"><i style="background:var(--mountain)"></i> Mountains</span>
     <span class="swatch"><i style="background:var(--city)"></i> City day-trip</span>
     <span class="swatch"><i style="background:var(--rest)"></i> Rest / catch-up</span>
   </div>
@@ -962,8 +964,8 @@ details.accordion[open] .acc-progress .fill { display: none; }
 
 <!-- Arrival day -->
 <section id="arrival">
-  <h2>Arrival Day <span class="badge">Sun May 31</span></h2>
-  <p class="lede">~652 mi / ~10 hr 11 min of pure driving — ~11.5 hr door-to-door. Single-day drive. Target arrival 4:00–5:00 PM.</p>
+  <h2>Arrival Day <span class="badge">Hour-by-hour</span></h2>
+  <p class="lede">Getting there, stop by stop.</p>
 
   <div class="timeline" id="arrival-timeline">
   </div>
@@ -971,15 +973,15 @@ details.accordion[open] .acc-progress .fill { display: none; }
 
 <!-- Day 1 -->
 <section id="day-one">
-  <h2>Day 1 — Monday, June 1 <span class="badge">Hour-by-hour</span></h2>
-  <p class="lede">The single highest-stakes day of the residency. You like arriving early; drive yourself so you get the prime pre-kickoff hour.</p>
+  <h2>Day 1 <span class="badge">Hour-by-hour</span></h2>
+  <p class="lede">The first full day, hour by hour. The highlighted rows matter most.</p>
 
   <div class="timeline" id="dayone-timeline">
   </div>
 
   <div class="card" style="margin-top: 0.85rem;">
     <h3>Day 1 bag</h3>
-    <p style="margin:0; color: var(--ink-2);">Laptop + charger &middot; notebook + 2 pens &middot; water bottle &middot; RIT ID, license, NCSU Unity ID info &middot; light layer (offices over-AC) &middot; phone fully charged + battery pack.</p>
+    <p style="margin:0; color: var(--ink-2);">Water bottle &middot; ID and a bank card &middot; notebook and pen &middot; light layer &middot; phone fully charged, plus a battery pack.</p>
   </div>
 </section>
 
@@ -993,7 +995,7 @@ details.accordion[open] .acc-progress .fill { display: none; }
 <!-- Trip anchors -->
 <section id="anchors">
   <h2>Trip Anchors</h2>
-  <p class="lede">Two multi-night trips bookend the local exploration. Everything else stays within ~1 hr of Raleigh.</p>
+  <p class="lede">The bigger trips inside this one. Everything else fits around them.</p>
 
   <div class="dir-grid" id="anchors-grid">
   </div>
@@ -1002,7 +1004,7 @@ details.accordion[open] .acc-progress .fill { display: none; }
 <!-- Week-by-week -->
 <section id="weeks">
   <h2>Week-by-Week</h2>
-  <p class="lede">Weeknights are intentionally light — one sandwich lunch, one dinner, one easy activity. Food + outdoor sections below are a menu; swap freely. The current week auto-expands.</p>
+  <p class="lede">Weeknights stay light on purpose. The food and outdoor sections below are a menu, so swap freely. The current week opens by itself.</p>
   <div id="weeks-list"></div>
 
 </section>
@@ -1010,7 +1012,7 @@ details.accordion[open] .acc-progress .fill { display: none; }
 <!-- Food directory -->
 <section id="food">
   <h2>Food Directory <span class="badge">Locals' picks</span></h2>
-  <p class="lede">No seafood. Sort by category or type to filter; tap a chip to narrow the list.</p>
+  <p class="lede">Search by name, or tap a chip to narrow the list.</p>
 
   <search class="dir-toolbar">
     <input id="food-search" class="dir-search" type="search" placeholder="Search food spots…" aria-label="Search food spots">
@@ -1040,7 +1042,7 @@ details.accordion[open] .acc-progress .fill { display: none; }
   <p class="lede">Filter by category, search by name or trail.</p>
 
   <div class="note-box" style="margin-bottom: 1rem;">
-    <strong>Heat rule.</strong> July heat index averages ~106°F. Start every hike before <strong>10 AM</strong>; treat noon–4 PM as indoor time (Hunt Library, NCMA, Natural Sciences). None of Umstead, Eno River, Raven Rock, or Hanging Rock require day-use reservations or fees.
+    <strong>Heat rule.</strong> On hot days, start every hike before <strong>10 AM</strong> and keep noon to 4 PM for museums and long lunches. Check each park's own page for passes and closures before you drive.
   </div>
 
   <search class="dir-toolbar">
@@ -1074,8 +1076,8 @@ details.accordion[open] .acc-progress .fill { display: none; }
 
 <!-- Packing -->
 <section id="packing">
-  <h2>Packing Checklist <span class="badge">8 weeks</span></h2>
-  <p class="lede">Hyatt House has in-suite kitchen + on-site laundry. Pack <strong>2 weeks of clothes</strong>, wash weekly. Each section is collapsible; tap any checkbox and it persists.</p>
+  <h2>Packing Checklist</h2>
+  <p class="lede">Each group opens and closes. Tap a box and it stays ticked on this device.</p>
 
   <div id="packing-list"></div>
 </section>
@@ -1102,63 +1104,128 @@ details.accordion[open] .acc-progress .fill { display: none; }
 
 <script>
 // ===========================================================================
+// Saved data. Everything a visitor saves is a change to a trip, so it only means something
+// beside the trip it was made on. Builds up to cache v16 shipped a different sample trip and
+// saved under the V1 names. This build never writes, moves or deletes a V1 key: it copies
+// them once, and never lays V1 edits over the new sample.
+//   - V1 holds an imported trip: that trip is complete, so the V1 set is copied as it is.
+//   - V1 holds edits or ticks on the old sample: recoverOldTrip() (in noCodeEditing) rebuilds
+//     that trip from the old app shell still in this device's cache, and stores it as an import.
+// ===========================================================================
+const KEYS = {
+  edits: "periplus.edits.v2", arrays: "periplus.arrays.v2", trip: "periplus.trip.v2",
+  sections: "periplus.sections.v2", checks: "periplus.checks.v2",
+};
+const V1_MOVED = "periplus.moved.v2";   // set once the V1 data has been copied
+const V1_KEYS = {
+  edits: "periplus.edits.v1", arrays: "periplus.arrays.v1", trip: "periplus.trip.v1", sections: "periplus.sections.v1",
+  // Checklist ticks had a per-trip prefix, so find that key by its ending.
+  checks: (() => { try { return Object.keys(localStorage).find(k => k.endsWith(":checks:v1")); } catch { return undefined; } })(),
+};
+const OLD_SHELL_CACHE = "periplus-old-shell";   // filled by sw.js when it replaces an old build
+function readV1(name){
+  try { const v = JSON.parse(localStorage.getItem(V1_KEYS[name])); return v && typeof v === "object" ? v : null; } catch { return null; }
+}
+function copyV1(names){
+  for (const n of names) {
+    const raw = V1_KEYS[n] && localStorage.getItem(V1_KEYS[n]);
+    if (raw != null) localStorage.setItem(KEYS[n], raw);
+  }
+}
+// "none" | "copied" | "recover" (edits or ticks on the old sample, handled after the first render)
+const v1State = (() => {
+  try {
+    if (localStorage.getItem(V1_MOVED)) return "none";
+    if ([KEYS.edits, KEYS.arrays, KEYS.trip].some(k => localStorage.getItem(k) != null)) return "none";
+    const trip = readV1("trip");
+    if (trip && !Array.isArray(trip)) {
+      try { copyV1(Object.keys(KEYS)); localStorage.setItem(V1_MOVED, "1"); return "copied"; }
+      catch (e) { Object.values(KEYS).forEach(k => localStorage.removeItem(k)); throw e; }
+    }
+    const some = (o) => !!o && Object.keys(o).length > 0;
+    if (some(readV1("edits")) || some(readV1("arrays")) || Object.values(readV1("checks") || {}).some(Boolean)) return "recover";
+    if (readV1("sections")) { copyV1(["sections"]); localStorage.setItem(V1_MOVED, "1"); }   // section order holds no trip content
+  } catch (e) { console.warn("periplus: saved data from an earlier version was not copied", e); }
+  return "none";
+})();
+if (v1State === "recover") document.documentElement.classList.add("recovering");   // hides the page until recoverOldTrip() decides
+
+// ===========================================================================
 // Trip dates + live-status state — derived from TRIP.meta (set below)
 // ===========================================================================
 // research(2026-06): parse YYYY-MM-DD via the local Date constructor, NOT new Date(str)
 // (parses as UTC midnight → off-by-one west of GMT) and NOT Temporal.PlainDate — Temporal
 // is unshipped in Safari/WebKit through ~late 2026, so on an installed iOS PWA it would
 // need a 20–56 KB polyfill that breaks the zero-dependency invariant (caniuse.com/temporal).
-const DEFAULT_META = { start: "2026-05-31", end: "2026-07-25", destination: "Raleigh" };
 const parseDate = (s) => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, m - 1, d); };
+// ---------------------------------------------------------------------------
+// The sample trip. The people, the studio and the lodging are invented; the food and
+// outdoor spots are real. research(2026-12): each spot was checked on its own page or,
+// failing that, a city or tourism listing. Hours, prices and closures are left out because they go stale.
+//
+// Its dates move with the calendar, so a visitor always lands in week 2 of 4: day(1) is a
+// Sunday and today is always between day(9) and day(15). The first edit pins the start date
+// (pinSample), so a trip somebody has begun to change never shifts under them. In your own
+// trip, write real dates ("2027-06-05") wherever this one calls day().
+// ---------------------------------------------------------------------------
+const SAMPLE_START_KEY = "periplus.sample-start.v2";
+const SAMPLE_START = (() => {
+  try {
+    const pinned = localStorage.getItem(SAMPLE_START_KEY);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(pinned || "")) return parseDate(pinned);
+  } catch {}
+  const now = new Date();
+  const monday = addDays(new Date(now.getFullYear(), now.getMonth(), now.getDate()), -((now.getDay() + 6) % 7));
+  return addDays(monday, -8);
+})();
+function pinSample(){ try { if (!localStorage.getItem(SAMPLE_START_KEY)) localStorage.setItem(SAMPLE_START_KEY, ymd(SAMPLE_START)); } catch {} }
+const day = (n) => ymd(addDays(SAMPLE_START, n - 1));                       // "2027-01-09"
+const md  = (n) => addDays(SAMPLE_START, n - 1).toLocaleDateString("en-US", { month: "short", day: "numeric" });   // "Jan 9"
+const dmd = (n) => addDays(SAMPLE_START, n - 1).toLocaleDateString("en-US", { weekday: "short" }) + " " + md(n);   // "Sat Jan 9"
+
+const DEFAULT_META = { start: day(1), end: day(28), destination: "San Antonio" };
+// A trip exported without TRIP.meta takes its dates from its own weeks and events, never from the sample.
+function tripMeta(){
+  const m = TRIP.meta || {};
+  if (m.start && m.end) return m;
+  const own = [...(TRIP.weeks || []).flatMap(w => [w.start, w.end]), ...((TRIP.calendar && TRIP.calendar.events) || []).map(e => e.date)]
+    .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d || "")).sort();
+  return { ...m, start: m.start || own[0] || DEFAULT_META.start, end: m.end || own[own.length - 1] || DEFAULT_META.end };
+}
 // computeTripState() (re)derives these on load and on every import.
 let TRIP_START, TRIP_END, TRIP_DAYS, TRIP_TOTAL_MS, today, tripEnd, tripActive, tripPre, tripPost;
 
 const TRIP = {
   food: [
-    { name:"Lunchbox Deli", cat:"sandwich", meta:"Sandwich · Raleigh", note:"Turkey Basil on Rosemary Focaccia.", text:"lunchbox deli turkey basil rosemary focaccia raleigh", maps:"Lunchbox Deli, Raleigh, NC" },
-    { name:"Eastcut Sandwich Bar", cat:"sandwich", meta:"Sandwich · Raleigh", note:"Rotating chalkboard specials; locals' top pick.", text:"eastcut sandwich bar chalkboard raleigh", maps:"Eastcut Sandwich Bar, Raleigh, NC" },
-    { name:"Oakwood Deli", cat:"sandwich", meta:"Sandwich · Raleigh (Oakwood)", note:"Neighborhood favorite, walkable from downtown.", text:"oakwood deli downtown raleigh neighborhood", maps:"Oakwood Deli, Raleigh, NC" },
-    { name:"Fratelli's Delicatessen", cat:"sandwich", meta:"Sandwich · Apex (~20 min)", note:"Old-school Italian deli, hot subs. 1481 Richardson Rd, Apex.", text:"fratellis delicatessen italian hot sub apex", maps:"Fratelli's Delicatessen, 1481 Richardson Rd, Apex, NC" },
-    { name:"Southern Craft Sandwiches", cat:"sandwich", meta:"Sandwich · Raleigh", note:"Scratch-made, Southern twist.", text:"southern craft sandwiches scratch raleigh", maps:"Southern Craft Sandwiches, Raleigh, NC" },
-    { name:"MoJoe's Burger Joint", cat:"sandwich", meta:"Burger · Raleigh", note:"Burgers + sandwiches. Add your Polaroid to the wall.", text:"mojoes burger joint polaroid raleigh", maps:"MoJoe's Burger Joint, Raleigh, NC" },
-    { name:"Union Special Bread", cat:"sandwich", meta:"Sandwich · Raleigh", note:"Sourdough-driven, locally sourced. 2409 Crabtree Blvd — downtown spot closed.", text:"union special bread sourdough crabtree raleigh", maps:"Union Special Bread, 2409 Crabtree Blvd, Raleigh, NC" },
-    { name:"Ideal Sandwich & Grocery", cat:"sandwich", meta:"Sandwich · Durham", note:"Scratch specials; pair with the Durham day-trip.", text:"ideal sandwich grocery durham specials", warn:"Thu–Mon 12–3 PM, sells out — go early", maps:"Ideal Sandwich & Grocery, Durham, NC" },
-    { name:"The Common Market", cat:"sandwich", meta:"Sandwich · Seaboard Station", note:"Slated to open later in 2026 at 807 Halifax St, Seaboard Station — a short walk from the Hyatt. Sandwiches/grocer/bar. The early-2026 target slipped, so it likely won't be open during your stay; check before walking over.", text:"common market seaboard station hotel sandwich grocer", warn:"Now later-2026 — likely closed during your trip", maps:"The Common Market, 807 Halifax St, Raleigh, NC" },
-    { name:"Idle Hour Coffee", cat:"sandwich", meta:"Sandwich + Coffee · Five Points", note:"Globally-inspired sandwiches; hidden-gem pick on locals' lists.", text:"idle hour coffee five points sandwich globally", maps:"Idle Hour Coffee, Five Points, Raleigh, NC" },
-    { name:"Poppyseed Market", cat:"sandwich", meta:"Sandwich · Raleigh", note:"Locals' best-club-sandwich pick. Solid lunch stop.", text:"poppyseed market club sandwich raleigh", maps:"Poppyseed Market, Raleigh, NC" },
-    { name:"Figulina", cat:"sandwich", meta:"Italian · Raleigh", note:"James Beard \"Best New Restaurant\" nominee — fresh pasta lunch. Not a sandwich, but a swap-in for one weekday.", text:"figulina james beard fresh pasta italian raleigh", maps:"Figulina, Raleigh, NC" },
-    { name:"Clyde Cooper's Barbecue", cat:"bbq", meta:"BBQ · Raleigh", note:"Open since 1938. Eastern NC vinegar style. 1326 E Millbrook Rd (moved from downtown). Tue–Sat to 8 PM.", text:"clyde coopers barbecue eastern nc vinegar 1938 millbrook raleigh", maps:"Clyde Cooper's Barbecue, 1326 E Millbrook Rd, Raleigh, NC" },
-    { name:"The Pit Authentic BBQ", cat:"bbq", meta:"BBQ · Raleigh", note:"Sit-down dinner option; Ed Mitchell legacy.", text:"the pit ed mitchell raleigh sit-down", maps:"The Pit Authentic Barbecue, Raleigh, NC" },
-    { name:"Sam Jones BBQ", cat:"bbq", meta:"BBQ · Raleigh", note:"Whole-hog smokehouse, hearty sandwiches.", text:"sam jones bbq whole hog raleigh", maps:"Sam Jones BBQ, Raleigh, NC" },
-    { name:"Allen & Son Bar-B-Que", cat:"bbq", meta:"BBQ · Pittsboro", note:"Wood-fired, locals' road-trip pick. 5650 US-15/501 N, Pittsboro — the Chapel Hill location closed.", text:"allen son barbecue pittsboro wood fired", maps:"Allen & Son Bar-B-Que, 5650 US-15/501 N, Pittsboro, NC" },
-    { name:"Hog Heaven", cat:"bbq", meta:"BBQ · Durham", note:"Vinegar-based chopped 'cue.", text:"hog heaven durham vinegar chopped", maps:"Hog Heaven, Durham, NC" },
-    { name:"Pam's Farmhouse", cat:"bbq", meta:"Southern · Raleigh", note:"Southern homestyle, plate-lunch energy. 5111 Western Blvd.", text:"pams farmhouse southern homestyle plate lunch raleigh", warn:"Tue–Sat 6 AM–2 PM · closed Sun & Mon", maps:"Pam's Farmhouse, 5111 Western Blvd, Raleigh, NC" },
-    { name:"Side Street Restaurant", cat:"bbq", meta:"Pub · Raleigh", note:"Classic pub fare, low-key local. Lunch M–Thu; dinner Tue/Wed only.", text:"side street restaurant pub fare raleigh", warn:"Confirm hours before going", maps:"Side Street Restaurant, Raleigh, NC" },
-    { name:"Lawrence Barbecue", cat:"bbq", meta:"BBQ · Raleigh", note:"Top of every 2025 Triangle list. Jake Wood — brisket birria, smoked-fried wings. Smoke + Tex-Mex/coastal fusion. <strong>Must-add.</strong>", text:"lawrence barbecue jake wood brisket birria tex mex raleigh", maps:"Lawrence Barbecue, Raleigh, NC" },
-    { name:"Lewis Barbecue", cat:"bbq", meta:"BBQ · Raleigh", note:"Michelin-recognized Texas BBQ from Charleston, opening at Raleigh Iron Works' Salvage Yard — its first NC location.", text:"lewis barbecue texas charleston michelin raleigh iron works salvage yard", warn:"No confirmed open date as of late May 2026 — likely closed during your trip", maps:"Raleigh Iron Works, Raleigh, NC" },
-    { name:"Big Ed's City Market", cat:"breakfast", meta:"Breakfast · Raleigh", note:"Loaded breakfast bowl with biscuits, gravy, sausage, cheese, eggs. 220 Wolfe St.", text:"big eds city market breakfast bowl biscuits gravy raleigh", warn:"Tue–Sun 7 AM–2 PM · closed Mon", maps:"Big Ed's City Market, 220 Wolfe St, Raleigh, NC" },
-    { name:"Daily Planet Cafe", cat:"breakfast", meta:"Cafe · Raleigh", note:"Inside the NC Museum of Natural Sciences — pair with a museum visit.", text:"daily planet cafe museum natural sciences lunch raleigh", maps:"Daily Planet Cafe, Raleigh, NC" },
-    { name:"Two Roosters Ice Cream", cat:"dessert", meta:"Sweet · Raleigh", note:"Rotating unique local flavors.", text:"two roosters ice cream rotating flavors raleigh", maps:"Two Roosters Ice Cream, Raleigh, NC" },
-    { name:"Catch", cat:"seafood", meta:"Seafood · Wilmington", note:"Fresh seafood right on the water; locals' favorite. Great for group dinner.", text:"catch seafood waterfront wilmington", maps:"Catch, Wilmington, NC" },
-    { name:"Screen Door Brewing", cat:"brewery", meta:"Brewery · Wilmington", note:"Great local vibe, solid beer selection. Perfect brewery crawl start.", text:"screen door brewing wilmington craft beer", maps:"Screen Door Brewing, Wilmington, NC" },
-    { name:"Wilmington Brewing Company", cat:"brewery", meta:"Brewery · Wilmington", note:"Popular flagship brewery, walkable from downtown.", text:"wilmington brewing company craft beer", maps:"Wilmington Brewing Company, Wilmington, NC" },
-    { name:"Wrightsville Beach Brewing Company", cat:"brewery", meta:"Brewery · Wilmington", note:"Closer to beach area, good stopping point on brewery crawl.", text:"wrightsville beach brewing company craft beer wilmington", maps:"Wrightsville Beach Brewing Company, Wilmington, NC" },
-    { name:"Airlie Brewing", cat:"brewery", meta:"Brewery · Wilmington", note:"Newer craft brewery, good for late-night bites and closing the crawl.", text:"airlie brewing craft beer wilmington", maps:"Airlie Brewing, Wilmington, NC" },
+    { name:"Schilo's Delicatessen", cat:"sandwich", meta:"Sandwich · San Antonio", note:"A saloon in 1917, a German deli since Prohibition. Order the Reuben. 424 E Commerce St.", text:"schilos delicatessen german reuben downtown san antonio", maps:"Schilo's Delicatessen, 424 E Commerce St, San Antonio, TX" },
+    { name:"W.D. Deli", cat:"sandwich", meta:"Sandwich · San Antonio", note:"Weekday lunch between press runs: soups, salads, a good roast beef sandwich, cookies. 3123 Broadway.", text:"wd deli broadway lunch roast beef soup cookies san antonio", maps:"W.D. Deli, 3123 Broadway, San Antonio, TX" },
+    { name:"Stone Village Market", cat:"sandwich", meta:"Sandwich · Fort Davis", note:"Small grocery with a deli in the back. Pack a picnic here before the mountains.", text:"stone village market deli grocery picnic fort davis", maps:"Stone Village Market, 509 State St, Fort Davis, TX" },
+    { name:"Black's Barbecue", cat:"bbq", meta:"BBQ · Lockhart", note:"Smoking since 1932, still in the same family. 215 N Main St.", text:"blacks barbecue lockhart brisket family 1932", maps:"Black's Barbecue, 215 N Main St, Lockhart, TX" },
+    { name:"Kreuz Market", cat:"bbq", meta:"BBQ · Lockhart", note:"Salt, pepper and smoke: brisket, sausage, pork ribs. Split a plate, then walk to the next one. 619 N Colorado St.", text:"kreuz market lockhart sausage brisket ribs salt pepper", maps:"Kreuz Market, 619 N Colorado St, Lockhart, TX" },
+    { name:"Cooper's Old Time Pit Bar-B-Que", cat:"bbq", meta:"BBQ · Llano", note:"The stop after Enchanted Rock, one town north. 604 W Young St.", text:"coopers old time pit bar-b-que llano hill country", maps:"Cooper's Old Time Pit Bar-B-Que, 604 W Young St, Llano, TX" },
+    { name:"Mi Tierra Café y Panadería", cat:"breakfast", meta:"Breakfast · San Antonio", note:"Market Square since 1941. Sit down for breakfast, then leave with a bag from the bakery case. 218 Produce Row.", text:"mi tierra cafe panaderia market square breakfast pan dulce san antonio", maps:"Mi Tierra Café y Panadería, 218 Produce Row, San Antonio, TX" },
+    { name:"Magnolia Pancake Haus", cat:"breakfast", meta:"Breakfast · San Antonio", note:"Buttermilk pancakes. No reservations: put your name in and they text you.", text:"magnolia pancake haus buttermilk pancakes san antonio", maps:"Magnolia Pancake Haus, San Antonio, TX" },
+    { name:"Blue Bonnet Cafe", cat:"breakfast", meta:"Breakfast + pie · Marble Falls", note:"Breakfast and fresh pie since 1929. Pie after breakfast is allowed. 211 N US Hwy 281.", text:"blue bonnet cafe marble falls breakfast pie 1929", maps:"Blue Bonnet Cafe, 211 N US Highway 281, Marble Falls, TX" },
+    { name:"Bird Bakery", cat:"dessert", meta:"Sweet · Alamo Heights", note:"Cupcakes for the studio on press day. 5912 Broadway.", text:"bird bakery cupcakes alamo heights san antonio", maps:"Bird Bakery, 5912 Broadway, San Antonio, TX" },
+    { name:"Weikel's Bakery", cat:"dessert", meta:"Sweet · La Grange", note:"Kolaches worth a detour. Buy twice as many as you think.", text:"weikels bakery kolaches la grange czech", maps:"Weikel's Bakery, La Grange, TX" },
+    { name:"Amy's Ice Creams", cat:"dessert", meta:"Sweet · Austin", note:"Scooping since 1984. The reward after a swim at Barton Springs.", text:"amys ice creams austin scoop", maps:"Amy's Ice Creams, Austin, TX" },
   ],
   outdoor: [
-    { name:"Pullen Park", cat:"park", meta:"Park · 5 min", note:"Adjacent to NCSU campus; lunch-hour walk.", text:"pullen park ncsu campus lunch walk", maps:"Pullen Park, Raleigh, NC" },
-    { name:"Dorothea Dix Park", cat:"park", meta:"Park · in-town", note:"Skyline views, wide-open fields for reading.", text:"dorothea dix park skyline reading fields raleigh", maps:"Dorothea Dix Park, Raleigh, NC" },
-    { name:"JC Raulston Arboretum", cat:"park", meta:"Garden · 5 min", note:"Quiet botanical gardens, ~5 min from campus.", text:"jc raulston arboretum botanical gardens", maps:"JC Raulston Arboretum, Raleigh, NC" },
-    { name:"William B. Umstead State Park", cat:"hike", meta:"Hike · 15 min", note:"Company Mill Trail (5.8 mi loop) — Raleigh's marquee hike.", text:"umstead state park company mill trail raleigh marquee", maps:"William B. Umstead State Park, NC" },
-    { name:"Eno River State Park", cat:"hike", meta:"Hike · 45 min", note:"Cox Mountain or Bobbitt Hole — river swimming spot.", text:"eno river state park durham cox mountain bobbitt hole swimming", maps:"Eno River State Park, Durham, NC" },
-    { name:"Raven Rock State Park", cat:"hike", meta:"Hike · 1 hr", note:"Raven Rock Loop (~2.5 mi); cliff overlook + rapids.", text:"raven rock state park loop cliff overlook rapids", maps:"Raven Rock State Park, NC" },
-    { name:"Hanging Rock State Park", cat:"hike", meta:"Hike · ~2 hr 10", note:"Hidden Falls + Window Falls + Upper Cascades — three waterfalls in one day.", text:"hanging rock state park hidden falls window falls upper cascades waterfalls", maps:"Hanging Rock State Park, NC" },
-    { name:"Wrightsville Beach", cat:"beach", meta:"Beach · ~2 hr", note:"Closest real beach; clean sand, college-town energy in Wilmington. Paid parking Mar 1–Oct 31: $5/hr ($6 premium), $25/day ($30 premium). Lifeguards 10 AM–5 PM.", text:"wrightsville beach closest ocean wilmington", warn:"Pay with PivotGO! (Pivot Parking) — the town dropped ParkMobile in 2026", maps:"Wrightsville Beach, NC" },
-    { name:"Carolina Beach", cat:"beach", meta:"Beach · ~2 hr 20", note:"Boardwalk + Friday-night fireworks.", text:"carolina beach boardwalk fireworks", maps:"Carolina Beach, NC" },
-    { name:"Topsail Island", cat:"beach", meta:"Beach · ~2 hr 20", note:"Quieter, laid-back.", text:"topsail island laid back quiet", maps:"Topsail Island, NC" },
-    { name:"Outer Banks (Nags Head / Corolla)", cat:"beach", meta:"Beach · ~3.5 hr", note:"Wild, historic — save for an overnight if doing OBX.", text:"outer banks nags head corolla wild historic", maps:"Outer Banks, Nags Head, NC" },
-    { name:"NC Museum of Natural Sciences", cat:"museum", meta:"Museum · Free", note:"Pair with lunch at Daily Planet Cafe inside.", text:"nc museum natural sciences free downtown daily planet", maps:"NC Museum of Natural Sciences, Raleigh, NC" },
-    { name:"NC Museum of Art", cat:"museum", meta:"Museum · Free", note:"Massive outdoor sculpture park — golden-hour walk.", text:"nc museum art sculpture park outdoor grounds golden hour", maps:"NC Museum of Art, Raleigh, NC" },
+    { name:"Japanese Tea Garden", cat:"park", meta:"Garden · in town", note:"Stone paths and ponds next to the zoo. Free, and open every day.", text:"japanese tea garden ponds free san antonio", maps:"Japanese Tea Garden, 3853 N St Mary's St, San Antonio, TX" },
+    { name:"San Antonio Botanical Garden", cat:"park", meta:"Garden · in town", note:"A greenhouse, shaded trails and plenty of benches for sketching type.", text:"san antonio botanical garden greenhouse trails", maps:"San Antonio Botanical Garden, 555 Funston Pl, San Antonio, TX" },
+    { name:"San Antonio Missions", cat:"park", meta:"National park · in town", note:"Four missions strung along a paved river trail, two to three miles apart. Rent a bike and see them all. No entrance fee.", text:"san antonio missions national historical park san jose concepcion espada san juan bike river trail", maps:"Mission San José, San Antonio, TX" },
+    { name:"Zilker Metropolitan Park", cat:"park", meta:"Park · Austin", note:"Big lawns, and the spring-fed Barton Springs Pool, about 68°F all year.", text:"zilker park austin barton springs pool swim", maps:"Zilker Metropolitan Park, 2100 Barton Springs Rd, Austin, TX" },
+    { name:"Enchanted Rock", cat:"hike", meta:"Hike · ~1 hr 45", note:"Summit Trail: 0.8 mi up a bare pink granite dome, 425 ft of climb, and the whole Hill Country at the top.", text:"enchanted rock state natural area summit trail granite dome fredericksburg", warn:"Reserve a day pass online before you drive out", maps:"Enchanted Rock State Natural Area, 16710 Ranch Rd 965, Fredericksburg, TX" },
+    { name:"Lost Maples", cat:"hike", meta:"Hike · ~2 hr", note:"More than 10 miles of canyon trail near Vanderpool. The maples turn in the fall, and so does the crowd.", text:"lost maples state natural area canyon vanderpool fall color", maps:"Lost Maples State Natural Area, Vanderpool, TX" },
+    { name:"Davis Mountains State Park", cat:"hike", meta:"Hike · Far West", note:"Skyline Drive Trail: 4.5 mi of ridges and valleys above Fort Davis.", text:"davis mountains state park skyline drive trail fort davis", maps:"Davis Mountains State Park, Fort Davis, TX" },
+    { name:"Santa Elena Canyon", cat:"hike", meta:"Hike · Big Bend", note:"About 1.6 mi round trip into a slot of river and shadow, at the end of Ross Maxwell Scenic Drive.", text:"santa elena canyon trail big bend national park rio grande terlingua creek", warn:"The trail crosses Terlingua Creek: ask a ranger about the water first", maps:"Santa Elena Canyon Trailhead, Big Bend National Park, TX" },
+    { name:"Mustang Island State Park", cat:"beach", meta:"Beach · ~3 hr", note:"More than five miles of Gulf shore for swimming, birds and sandcastles.", text:"mustang island state park gulf beach port aransas", warn:"Fills up on busy days: reserve a day pass", maps:"Mustang Island State Park, TX" },
+    { name:"Padre Island National Seashore", cat:"beach", meta:"Beach · ~3 hr", note:"The longest undeveloped barrier island in the world. Malaquite Beach is the stretch kept free of cars.", text:"padre island national seashore malaquite beach corpus christi", maps:"Malaquite Visitor Center, Padre Island National Seashore, TX" },
+    { name:"Rockport Beach", cat:"beach", meta:"Beach · ~2.5 hr", note:"Calm, shallow bay water. The easy option when the Gulf side is rough.", text:"rockport beach aransas bay calm", maps:"Rockport Beach, Rockport, TX" },
+    { name:"San Antonio Museum of Art", cat:"museum", meta:"Museum · in town", note:"Five thousand years of art inside the old Lone Star Brewery.", text:"san antonio museum of art lone star brewery", maps:"San Antonio Museum of Art, 200 W Jones Ave, San Antonio, TX" },
+    { name:"Witte Museum", cat:"museum", meta:"Museum · in town", note:"Texas nature, science and culture. A good plan for the hottest hours. 3801 Broadway.", text:"witte museum nature science culture texas broadway", maps:"Witte Museum, 3801 Broadway, San Antonio, TX" },
+    { name:"The Chinati Foundation", cat:"museum", meta:"Museum · Marfa", note:"Donald Judd's concrete works stand in open grassland along a one-kilometer line. Check in at the visitor center, then walk.", text:"chinati foundation donald judd concrete marfa art", maps:"The Chinati Foundation, 1 Cavalry Row, Marfa, TX" },
+    { name:"McDonald Observatory", cat:"museum", meta:"Museum · Fort Davis", note:"Star Party: a constellation tour under a very dark sky, then a turn at the telescopes.", text:"mcdonald observatory star party telescope fort davis dark sky", warn:"Star Parties sell out: book ahead", maps:"McDonald Observatory, 3640 Dark Sky Dr, Fort Davis, TX" },
   ],
 };
 window.TRIP = TRIP;
@@ -1168,27 +1235,26 @@ window.TRIP = TRIP;
 TRIP.meta = { ...DEFAULT_META };
 
 TRIP.calendar = {
-  weekNotes: ["Settle in", "Umstead hike", "Wrightsville Beach", "Durham day", "Asheville", "Hanging Rock", "Raven Rock", "Wrap-up"],
+  weekNotes: ["Ink and granite", "Gulf weekend", "Far West Texas", "Last prints"],
   events: [
-    { date:"2026-05-31", cls:"travel",   tag:"Drive",      title:"Drive: Rochester → Raleigh",     loc:"Raleigh, NC",                        note:"~652 mi single-day drive. Target arrival 4–5 PM." },
-    { date:"2026-06-01", cls:"travel",   tag:"Day 1",      title:"SCADS Residency — Day 1",        loc:"LAS, Centennial Campus, Raleigh, NC", note:"Business casual. Arrive early." },
-    { date:"2026-06-06", cls:"rest",     tag:"BBQ",        title:"BBQ night",                          loc:"Raleigh, NC",                        note:"" },
-    { date:"2026-06-07", cls:"rest",     tag:"Rest",       title:"Rest / catch-up",                    loc:"",                                   note:"" },
-    { date:"2026-06-13", cls:"hike",     tag:"Umstead",    title:"Hike: Umstead State Park",           loc:"William B. Umstead State Park, NC",  note:"Company Mill Trail (5.8 mi). Start before 10 AM." },
-    { date:"2026-06-14", cls:"rest",     tag:"Museum",     title:"Museum day",                         loc:"Raleigh, NC",                        note:"NCMA or Natural Sciences." },
-    { date:"2026-06-20", cls:"beach",    tag:"Beach",      title:"Beach overnight — Wrightsville", loc:"Wrightsville Beach, NC",             note:"Beach 3:30–7 PM (sunset ~8:15; park via PivotGO!). Check in at Suburban Studios ~7:30 PM, dinner at Catch, then Wilmington brewery crawl: Screen Door → Wilmington Brewing → Wrightsville Beach Brewing → Airlie." },
-    { date:"2026-06-21", cls:"beach",    tag:"Beach",      title:"Beach morning — Wrightsville",    loc:"Wrightsville Beach, NC",             note:"Breakfast, then final beach session 9:30–11:30 AM. Check out by 12 PM, drive back to Raleigh (~2 hr)." },
-    { date:"2026-06-27", cls:"city",     tag:"Durham",     title:"Durham day-trip",                    loc:"Durham, NC",                         note:"Ideal Sandwich → Eno River State Park → Hog Heaven BBQ." },
-    { date:"2026-06-28", cls:"rest",     tag:"Rest",       title:"Rest / catch-up",                    loc:"",                                   note:"" },
-    { date:"2026-07-03", cls:"mountain", tag:"Drive",      title:"Drive to Asheville",                 loc:"Asheville, NC",                      note:"" },
-    { date:"2026-07-04", cls:"mountain", tag:"Asheville",  title:"Asheville — Blue Ridge / Pisgah", loc:"Asheville, NC",                    note:"Parkway MP 317–355 closed til ~end 2026; re-confirm Mt. Pisgah + plan backups." },
-    { date:"2026-07-05", cls:"mountain", tag:"Drive back", title:"Drive back to Raleigh",              loc:"Raleigh, NC",                        note:"" },
-    { date:"2026-07-11", cls:"hike",     tag:"Hanging Rk", title:"Hike: Hanging Rock State Park",      loc:"Hanging Rock State Park, NC",        note:"Hidden, Window & Upper Cascades falls." },
-    { date:"2026-07-12", cls:"rest",     tag:"Rest",       title:"Rest / catch-up",                    loc:"",                                   note:"" },
-    { date:"2026-07-18", cls:"hike",     tag:"Raven Rk",   title:"Hike: Raven Rock State Park",        loc:"Raven Rock State Park, NC",          note:"Raven Rock Loop (~2.5 mi)." },
-    { date:"2026-07-19", cls:"rest",     tag:"Pack",       title:"Pack / wind down",                   loc:"",                                   note:"" },
-    { date:"2026-07-24", cls:"rest",     tag:"Farewell",   title:"Farewell + final presentations",     loc:"Raleigh, NC",                        note:"" },
-    { date:"2026-07-25", cls:"travel",   tag:"Check out",  title:"Check out — drive home",         loc:"Raleigh, NC",                        note:"" },
+    { date:day(1),  cls:"travel",   tag:"Drive",      title:"Drive: Oklahoma City to San Antonio", loc:"San Antonio, TX", note:"About 470 miles on I-35. Aim to arrive before dinner." },
+    { date:day(2),  cls:"travel",   tag:"Day 1",      title:"First day at the print studio",       loc:"San Antonio, TX", note:"Wear something ink can ruin." },
+    { date:day(5),  cls:"city",     tag:"Missions",   title:"Bike the missions after class",       loc:"Mission San José, San Antonio, TX", note:"Paved river trail between the four missions." },
+    { date:day(7),  cls:"hike",     tag:"Granite",    title:"Hike: Enchanted Rock",                loc:"Enchanted Rock State Natural Area, TX", note:"Summit Trail (0.8 mi up). Reserve a day pass first." },
+    { date:day(8),  cls:"city",     tag:"Lockhart",   title:"Barbecue day in Lockhart",            loc:"Lockhart, TX", note:"Two pits, one shared plate at each." },
+    { date:day(10), cls:"rest",     tag:"Tea garden", title:"Sketching at the Japanese Tea Garden", loc:"Japanese Tea Garden, San Antonio, TX", note:"" },
+    { date:day(12), cls:"city",     tag:"Museum",     title:"Museum after class",                      loc:"San Antonio Museum of Art, San Antonio, TX", note:"Check the closing time first." },
+    { date:day(14), cls:"beach",    tag:"Gulf",       title:"Beach: Mustang Island",               loc:"Mustang Island State Park, TX", note:"Overnight in Port Aransas." },
+    { date:day(15), cls:"beach",    tag:"Padre",      title:"Beach: Padre Island, then home",      loc:"Padre Island National Seashore, TX", note:"Malaquite Beach in the morning, back by dinner." },
+    { date:day(17), cls:"rest",     tag:"Rest",       title:"Laundry and an early night",          loc:"", note:"" },
+    { date:day(19), cls:"mountain", tag:"Drive west", title:"Drive to Fort Davis",                 loc:"Fort Davis, TX", note:"About 400 miles. Leave early and fill the tank." },
+    { date:day(20), cls:"mountain", tag:"Stars",      title:"Davis Mountains + Star Party",        loc:"McDonald Observatory, TX", note:"Skyline Drive Trail by day, telescopes by night." },
+    { date:day(21), cls:"mountain", tag:"Big Bend",   title:"Big Bend: Santa Elena Canyon",        loc:"Big Bend National Park, TX", note:"Almost no signal in the park. This page still works." },
+    { date:day(22), cls:"mountain", tag:"Drive back", title:"Drive back to San Antonio",           loc:"San Antonio, TX", note:"" },
+    { date:day(24), cls:"rest",     tag:"Garden",     title:"Slow evening at the Botanical Garden", loc:"San Antonio Botanical Garden, TX", note:"" },
+    { date:day(26), cls:"city",     tag:"Print show", title:"Print show at the studio",            loc:"San Antonio, TX", note:"Everyone hangs one poster. Bring cupcakes." },
+    { date:day(27), cls:"rest",     tag:"Pack",       title:"Pack the prints flat",                loc:"", note:"" },
+    { date:day(28), cls:"travel",   tag:"Home",       title:"Check out and drive home",            loc:"San Antonio, TX", note:"Austin is on the way: time for a swim." },
   ],
 };
 
@@ -1196,9 +1262,9 @@ TRIP.calendar = {
 const A = (k,v)=>v;
 const activity = {};
 function computeTripState() {
-  const m = (TRIP && TRIP.meta) || DEFAULT_META;
-  TRIP_START = parseDate(m.start || DEFAULT_META.start);
-  TRIP_END   = parseDate(m.end   || DEFAULT_META.end);
+  const m = tripMeta();
+  TRIP_START = parseDate(m.start);
+  TRIP_END   = parseDate(m.end);
   TRIP_DAYS  = Math.round((TRIP_END - TRIP_START) / 86400000) + 1; // inclusive of checkout day
   TRIP_TOTAL_MS = TRIP_END - TRIP_START;
   today = new Date();
@@ -1213,6 +1279,8 @@ computeTripState();
 
 function ymd(d){ const z=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`; }
 function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+// Day of the trip, 1 on the first day. Counts calendar days, so a clock change mid-trip cannot shift it.
+function tripDay(){ return Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()) - TRIP_START) / 86400000) + 1; }
 function sameDate(a,b){ return ymd(a)===ymd(b); }
 
 // ---- Add-to-calendar: Google Calendar deep-link or Apple ICS (mirrors the Maps toggle) ----
@@ -1298,16 +1366,15 @@ const chip = document.getElementById("status-chip");
 const progressFill = document.getElementById("trip-progress-fill");
 const progressBar = progressFill?.parentElement;
 function setStatus() {
-  const dest = (TRIP.meta && TRIP.meta.destination) || DEFAULT_META.destination;
+  const dest = TRIP.meta && TRIP.meta.destination;
   let pct = 0;
   if (tripPre) {
     const days = Math.ceil((TRIP_START - today) / 86400000);
-    chip.textContent = `T-${days} days to ${dest}`;
+    chip.textContent = `T-${days} days to ${dest || "go"}`;
     chip.className = "status-chip pre";
     pct = 0;
   } else if (tripActive) {
-    const day = Math.floor((today - TRIP_START) / 86400000) + 1;
-    chip.textContent = `Day ${day} of ${TRIP_DAYS}`;
+    chip.textContent = `Day ${tripDay()} of ${TRIP_DAYS}`;
     chip.className = "status-chip live";
     pct = Math.max(0, Math.min(100, ((today - TRIP_START) / TRIP_TOTAL_MS) * 100));
   } else {
@@ -1353,16 +1420,15 @@ function setNowCard() {
     const days = Math.ceil((TRIP_START - today) / 86400000);
     card.classList.add("is-pre");
     lab.textContent = days <= 1 ? "Tomorrow" : `In ${days} days`;
-    head.textContent = `Trip begins ${fmt(TRIP_START)} — drive day.`;
+    head.textContent = `Trip begins ${fmt(TRIP_START)}.`;
     sub.textContent = days > 14
-      ? "Focus on the pre-trip checklist; hotel & parking asks first."
-      : "Pre-trip checklist + packing. Confirm Hyatt parking rate with your host.";
+      ? "Start with the pre-trip checklist."
+      : "Finish the pre-trip checklist, then pack.";
     jump.textContent = "Pre-trip checklist";
     jump.href = "#pretrip";
   } else if (tripActive) {
     card.classList.add("is-live");
-    const dayNum = Math.floor((today - TRIP_START) / 86400000) + 1;
-    lab.textContent = `Day ${dayNum} of ${TRIP_DAYS} · ${today.toLocaleDateString("en-US",{weekday:"long"})}`;
+    lab.textContent = `Day ${tripDay()} of ${TRIP_DAYS} · ${today.toLocaleDateString("en-US",{weekday:"long"})}`;
     if (todayAct) {
       head.textContent = `Today: ${todayAct.tag}`;
       sub.textContent = "See your week card below for the full plan.";
@@ -1372,10 +1438,10 @@ function setNowCard() {
         const dd = Math.ceil((next.date - today) / 86400000);
         head.textContent = `Up next: ${next.act.tag} — ${fmt(next.date)}`;
         sub.textContent = dd === 1 ? "Tomorrow. Pack the day-pack tonight."
-                       : dd <= 7  ? `${dd} days out. This weekend's anchor.`
+                       : dd <= 7  ? `${dd} days out.`
                        :            `${dd} days out. Plenty of time to prep.`;
       } else {
-        head.textContent = "Quiet week — focus on SCADS work.";
+        head.textContent = "Nothing planned from here on.";
         sub.textContent = "Use the food directory below for lunch picks.";
       }
     }
@@ -1405,8 +1471,8 @@ setNowCard();
   btn.addEventListener("click", async () => {
     try {
       await navigator.share({
-        title: "AJ — NC Summer Residency 2026",
-        text: "8-week SCADS residency itinerary",
+        title: document.getElementById("hero-title").textContent || "Periplus",
+        text: "Trip itinerary",
         url: location.href,
       });
     } catch (e) { /* user cancelled — fine */ }
@@ -1429,9 +1495,8 @@ function expandCurrentWeek() { document.querySelectorAll(".week-card").forEach(c
 // ===========================================================================
 // Checklist persistence (localStorage)
 // ===========================================================================
-const STORAGE_KEY = "ajscads2026:checks:v1";
-function loadChecks(){ try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; } }
-function saveChecks(state){ try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+function loadChecks(){ try { return JSON.parse(localStorage.getItem(KEYS.checks)) || {}; } catch { return {}; } }
+function saveChecks(state){ try { localStorage.setItem(KEYS.checks, JSON.stringify(state)); } catch {} }
 
 function refreshCounts(){
   document.querySelectorAll("details.accordion").forEach(acc => {
@@ -1474,25 +1539,23 @@ function wireChecklists(){
 
 // ---- More trip data (intel / anchors / contacts) ----
 TRIP.intel = [
-  { type:"risk", icon:"heat", label:"July heat", value:"Heat index ~106°F", note:"Start every hike before 10 AM. Treat noon–4 PM as indoor time (Hunt Library, NCMA, Natural Sciences)." },
-  { type:"risk", icon:"peak", label:"Asheville (Jul 3–5)", value:"Parkway closed through 2026", note:"~35 mi of Blue Ridge Parkway closed since Helene (MP 317 Linville Falls → MP 355 Mt. Mitchell); NPS expects full NC reopening only by end of 2026, so it stays closed for your visit. Mt. Pisgah (MP 408, south of the closure) is likely open — re-confirm with the Pisgah Ranger District. Backups: DuPont, Graveyard Fields, Heartbreak Ridge." },
-  { type:"risk", icon:"road", label:"I-95 at Benson", value:"NC-50 bridge closed May 28–~Jul 12", note:"I-95 itself stays open — only the NC-50 bridge over it at Exit 79 is closed for rehab. Exit 79 still works (local detour via S Market St / Cub Rd, or use Exit 77). Exits 71–81 are an active widening zone through 2028, so the I-81 corridor is the smoother drive in." },
-  { type:"info", icon:"clock", label:"Raven Rock weekends", value:"Up to 90-min entry wait", note:"Arrive before 9 AM Sat Jul 18 or shift to a weekday afternoon. No reservations required." },
-  { type:"opportunity", icon:"home", label:"Common Market", value:"Now slated later in 2026", note:"Sandwiches/grocer/bar at 807 Halifax St, Seaboard Station, near the Hyatt. The early-2026 target slipped to later in the year — likely closed during your stay, but it's a short walk, so check." },
-  { type:"info", icon:"waves", label:"2026 hurricane season", value:"Below normal (NOAA)", note:"8–14 named storms forecast; El Niño wind shear suppressing development. Lower risk than 2024, but still real." },
+  { type:"risk", icon:"road", label:"Big Bend", value:"Almost no signal", note:"The park calls its cell service very spotty. Open this page once on Wi-Fi before you leave, and download offline maps for the whole park." },
+  { type:"risk", icon:"heat", label:"Texas heat", value:"Hike before 10 AM", note:"In the warm months, treat noon to 4 PM as indoor time: the Witte, the Museum of Art, or a long lunch." },
+  { type:"info", icon:"clock", label:"State parks", value:"Reserve day passes", note:"Enchanted Rock, Mustang Island and Lost Maples can fill up. A pass booked online holds your place." },
+  { type:"info", icon:"waves", label:"Port Aransas ferry", value:"Runs day and night", note:"The state ferry crosses from Aransas Pass in about ten minutes. Lines are longer on summer weekends." },
+  { type:"opportunity", icon:"peak", label:"Far West Texas", value:"Stay up late", note:"McDonald Observatory sits under one of the darkest skies you can drive to. Book the Star Party first and plan the days around it." },
+  { type:"opportunity", icon:"home", label:"The Heron Yard", value:"Kitchen and washer", note:"Pack light and wash weekly. Ottilie leaves a bowl of pecans by the door." },
 ];
 TRIP.anchors = [
-  { name:"Wrightsville Beach", tag:"beach", tagLabel:"Beach", dates:"Sat Jun 20 – Sun Jun 21", drive:"~2 hr (I-40 E)", note:"Booked: Suburban Studios of Wilmington (245 Eastwood Rd). Beach Sat afternoon + Wilmington brewery crawl; beach Sun morning before the noon checkout." },
-  { name:"Asheville long weekend", tag:"mountain", tagLabel:"Mountains", dates:"Fri Jul 3 – Sun Jul 5", drive:"~4 hr (I-40 W)", note:"July 4 falls Saturday — the holiday is observed Fri Jul 3, a built-in 3-day weekend. Blue Ridge Parkway + downtown food." },
+  { name:"Gulf weekend", tag:"beach", tagLabel:"Beach", dates:`${dmd(14)} – ${dmd(15)}`, drive:"~3 hr", note:"Mustang Island on Saturday, a night in Port Aransas, Malaquite Beach on Sunday morning." },
+  { name:"Far West Texas", tag:"mountain", tagLabel:"Mountains", dates:`${dmd(19)} – ${dmd(22)}`, drive:"~7 hr (I-10 W)", note:"The studio closes for a long weekend. Two nights in Fort Davis, one in Marathon, a canyon and a great many stars." },
 ];
 TRIP.contacts = [
-  { who:"LAS Host (via organizing team)", info:'<a href="mailto:scads-apply@ncsu.edu">scads-apply@ncsu.edu</a>', use:"Primary contact — logistics, master account, hotel issues" },
-  { who:"SCADS Organizing Team", info:'<a href="mailto:scads-apply@ncsu.edu">scads-apply@ncsu.edu</a>', use:"General SCADS questions, Unity ID, paperwork" },
-  { who:"Hyatt House — Front desk", info:'<a href="tel:+19843267710">(984) 326-7710</a><br>11 Seaboard Ave, Raleigh NC 27604', use:"Shuttle, room issues, in-room dining, laundry" },
-  { who:"NCSU Unity ID Help", info:'<a href="https://help.ncsu.edu" rel="noopener" target="_blank">help.ncsu.edu</a>', use:"Login or account access problems" },
-  { who:"RIT Service Center", info:'<a href="tel:+15854755000">585-475-5000</a>', use:"Backup for anything RIT-side" },
-  { who:"AAA Roadside", info:'<a href="tel:+18002224357">1-800-AAA-HELP</a>', use:"Breakdown on the drive (if member)" },
-  { who:"Emergency", info:'<a href="tel:911">911</a>', use:"Medical / safety" },
+  { who:"Ottilie Marsh, The Heron Yard", info:'<a href="tel:+12105550147">(210) 555-0147</a><br><a href="mailto:ottilie@example.com">ottilie@example.com</a>', use:"Keys, parking, the washer that sticks" },
+  { who:"Desmond Vale, Thistle &amp; Tympan", info:'<a href="tel:+12105550162">(210) 555-0162</a><br><a href="mailto:studio@example.com">studio@example.com</a>', use:"Class times, paper orders, running late" },
+  { who:"Priya Lindgren, bench partner", info:'<a href="mailto:priya@example.com">priya@example.com</a>', use:"Sharing the drive west" },
+  { who:"Big Bend National Park", info:'<a href="tel:+14324772251">432-477-2251</a>', use:"Road, trail and creek conditions" },
+  { who:"Emergency", info:'<a href="tel:911">911</a>', use:"Medical or safety" },
 ];
 
 const INTEL_ICONS = {
@@ -1535,87 +1598,68 @@ function renderContacts(){
 renderIntel(); renderAnchors(); renderContacts();
 
 // ---- Hero (title / subtitle / overview KV) ----
-TRIP.title = "North Carolina Summer Residency";
-TRIP.subtitle = "SCADS Research Residency · NC State LAS · <strong>Sun May 31 → Sat Jul 25, 2026</strong>";
+TRIP.title = "A Letterpress Month in Texas";
+TRIP.subtitle = `Sample trip: invented people, real places &middot; <strong>${dmd(1)} → ${dmd(28)}</strong>`;
 TRIP.overview = [
-  { label:"Anchor", value:"SCADS @ NC State LAS", small:"Centennial Campus, Raleigh NC" },
-  { label:"Lodging", value:"Hyatt House Downtown / Seaboard Station", small:"11 Seaboard Ave, Raleigh NC 27604 · (984) 326-7710" },
-  { label:"Drive", value:"~652 mi · ~10 hr 11 min", small:"~11.5 hr door-to-door from Rochester" },
-  { label:"Constraints", value:"No seafood. No nightlife.", small:"Hikes, beaches, sandwiches, BBQ, locals-only" },
+  { label:"Anchor", value:"Thistle &amp; Tympan", small:"A four-week letterpress class, weekdays 9 to 4" },
+  { label:"Lodging", value:"The Heron Yard", small:"A garden cottage in San Antonio, hosted by Ottilie Marsh" },
+  { label:"Drive", value:"~470 mi on I-35", small:"Oklahoma City to San Antonio, one long day" },
+  { label:"House rules", value:"One barbecue pit a day. Two on Sundays.", small:"Hikes, beaches, barbecue, dark skies" },
 ];
 function renderHero(){
-  const t = document.getElementById("hero-title"); if (t) t.textContent = TRIP.title;
-  const s = document.getElementById("hero-sub"); if (s) s.innerHTML = TRIP.subtitle;
+  const t = document.getElementById("hero-title"); if (t) t.textContent = TRIP.title || "";
+  const s = document.getElementById("hero-sub"); if (s) s.innerHTML = TRIP.subtitle || "";
   const g = document.getElementById("kv-grid"); if (!g) return;
   g.innerHTML = (TRIP.overview || []).map((k, i) => `<div class="kv"><span class="label" data-edit="overview.${i}.label">${k.label}</span><span class="value" data-edit="overview.${i}.value">${k.value}</span><span class="small" data-edit="overview.${i}.small">${k.small}</span></div>`).join("");
 }
 renderHero();
 
 TRIP.venue = {
-  commute: "<strong>Drive yourself by default.</strong> ~3 mi / ~10 min from Hyatt House to Centennial Campus. You like arriving early; the SCADS shuttle pickup is fixed and may land you on campus right at kickoff. Use the shuttle occasionally for cohort social time.",
+  commute: "<strong>Bike if it is dry.</strong> The studio is about 2 miles from The Heron Yard, 12 minutes by bike. Driving takes as long once you have parked.",
   rows: [
-    { k: "Host", v: "Laboratory for Analytic Sciences (LAS) &middot; Centennial Campus" },
-    { k: "Dress code", v: "Business casual for Day 1 + presentations; smart-casual or casual on normal work days" },
+    { k: "Host", v: "Desmond Vale, Thistle &amp; Tympan" },
+    { k: "Dress code", v: "Closed-toe shoes and a shirt you do not love. Ink wins every argument." },
+    { k: "Bring", v: "An apron, a pencil, and one sentence worth printing 40 times" },
   ],
 };
 function renderVenue(){
   const el = document.getElementById("venue-card");
-  if (!el || !TRIP.venue) return;
-  const rows = TRIP.venue.rows.map((r, i) =>
+  if (!el) return;
+  if (!TRIP.venue) { el.innerHTML = ""; return; }   // an imported trip without a venue must not keep the last one
+  const rows = (TRIP.venue.rows || []).map((r, i) =>
     `<div class="row"${i ? ' style="margin-top: 0.4rem;"' : ''}><div><span class="k">${r.k}</span> <span data-edit="venue.rows.${i}.v">${r.v}</span></div></div>`).join("");
-  el.innerHTML = `<div class="card"><h3>Commute</h3><p style="margin:0 0 0.5rem; color: var(--ink-2);" data-edit="venue.commute">${TRIP.venue.commute}</p>${rows}</div>`;
+  el.innerHTML = `<div class="card"><h3>Commute</h3><p style="margin:0 0 0.5rem; color: var(--ink-2);" data-edit="venue.commute">${TRIP.venue.commute || ""}</p>${rows}</div>`;
 }
 renderVenue();
 
 // ---- Week-by-week plan ----
 TRIP.weeks = [
-  { start:"2026-05-31", end:"2026-06-07", n:1, dates:"Jun 1 – Jun 7", title:"Settle in", tag:"rest", tagLabel:"Settle", items:[
-    `<b>Mon–Fri</b> — SCADS Week 1; map the daily drive; one Pullen Park lunch walk`,
-    `<b>Sat Jun 6</b> — Big Ed's breakfast → Dorothea Dix Park → Clyde Cooper's BBQ lunch → easy evening`,
-    `<b>Sun Jun 7</b> — JC Raulston Arboretum (quiet morning) → laundry + prep`,
+  { start:day(1), end:day(8), n:1, dates:`${md(1)} – ${md(8)}`, title:"Ink and granite", tag:"hike", tagLabel:"Hike", items:[
+    `<b>Weekday lunch</b>: W.D. Deli, or Schilo's for the Reuben`,
+    `<b>${dmd(5)}</b>: rent bikes after class and ride the river trail between the missions`,
+    `<b>${dmd(7)}</b>: Enchanted Rock, up the Summit Trail early, then lunch at Cooper's in Llano`,
+    `<b>${dmd(8)}</b>: Lockhart. Black's first, Kreuz Market second, nap third`,
   ]},
-  { start:"2026-06-08", end:"2026-06-14", n:2, dates:"Jun 8 – Jun 14", title:"Umstead hike", tag:"hike", tagLabel:"Hike", items:[
-    `<b>Weekday lunch</b> — Lunchbox Deli (Turkey Basil on Rosemary Focaccia)`,
-    `<b>Weekday evening</b> — Two Roosters Ice Cream walk after work`,
-    `<b>Sat Jun 13</b> — Umstead State Park, Company Mill Trail (~5.8 mi)`,
-    `<b>Sun Jun 14</b> — NC Museum of Natural Sciences + Daily Planet Cafe → easy hotel evening (Side Street closed Sun)`,
+  { start:day(9), end:day(15), n:2, dates:`${md(9)} – ${md(15)}`, title:"Gulf weekend", tag:"beach", tagLabel:"Beach", items:[
+    `<b>Weekday breakfast</b>: Mi Tierra once, and bring back a bag of pan dulce for the studio`,
+    `<b>${dmd(10)}</b>: sketch letterforms at the Japanese Tea Garden after class`,
+    `<b>${dmd(12)}</b>: San Antonio Museum of Art, then dinner by the river`,
+    `<b>${dmd(14)}</b>: drive to the coast (~3 hr), take the ferry, swim at Mustang Island, sleep in Port Aransas`,
+    `<b>${dmd(15)}</b>: Malaquite Beach on Padre Island in the morning. If the Gulf is rough, Rockport Beach instead. Home by dinner`,
   ]},
-  { start:"2026-06-15", end:"2026-06-21", n:3, dates:"Jun 15 – Jun 21", title:"Wrightsville Beach weekend", tag:"beach", tagLabel:"Beach", items:[
-    `<b>Weekday lunch</b> — Eastcut Sandwich Bar`,
-    `<b>Weekday evening</b> — Fratelli's Delicatessen sit-down`,
-    `<b>Sat Jun 20 — Wrightsville Beach + Wilmington brewery crawl.</b> Drive Raleigh → beach (~2 hr). <b>Beach 3:30–7 PM</b> (sunset ~8:15; pack sandwiches — no alcohol on the sand; park via the PivotGO! app, $5/hr or $25/day). <b>~7:30 PM</b> check in at Suburban Studios (245 Eastwood Rd). <b>8 PM</b> dinner at Catch (waterfront seafood). <b>Brewery crawl</b> (walkable downtown — use Uber/Lyft to get there): 1) Screen Door Brewing → 2) Wilmington Brewing Co. → 3) Wrightsville Beach Brewing Co. → 4) Airlie Brewing.`,
-    `<b>Sun Jun 21</b> — Breakfast → <b>final beach session 9:30–11:30 AM</b> (or Carolina Beach boardwalk for a change of scene) → check out by <b>12 PM</b> → drive back to Raleigh (~2 hr).`,
+  { start:day(16), end:day(22), n:3, dates:`${md(16)} – ${md(22)}`, title:"Far West Texas", tag:"mountain", tagLabel:"Mountains", items:[
+    `<b>${dmd(17)}</b>: laundry, early night, download offline maps for Big Bend`,
+    `<b>${dmd(19)}</b>: studio closed. Drive to Fort Davis (~7 hr). Fill the tank whenever you can`,
+    `<b>${dmd(20)}</b>: Marfa and the Chinati concrete works in the morning, Skyline Drive Trail after lunch, <strong>Star Party at McDonald Observatory</strong> after dark`,
+    `<b>${dmd(21)}</b>: picnic from Stone Village Market, then Big Bend and <strong>Santa Elena Canyon</strong>. Sleep in Marathon`,
+    `<b>${dmd(22)}</b>: drive back to San Antonio with sand in everything`,
   ]},
-  { start:"2026-06-22", end:"2026-06-28", n:4, dates:"Jun 22 – Jun 28", title:"Durham day", tag:"city", tagLabel:"Day-trip", items:[
-    `<b>Weekday lunch</b> — Oakwood Deli`,
-    `<b>Weekday evening</b> — NC Museum of Art sculpture park (golden hour, outdoor grounds stay open)`,
-    `<b>Sat Jun 27</b> — Durham day: Ideal Sandwich → Eno River State Park → Hog Heaven BBQ`,
-    `<b>Sun Jun 28</b> — Big Ed's Sunday breakfast (Pam's closed Sun) → recovery`,
-  ]},
-  { start:"2026-06-29", end:"2026-07-05", n:5, dates:"Jun 29 – Jul 5", title:"Asheville long weekend", tag:"mountain", tagLabel:"Mountains", items:[
-    `<b>Weekday lunch</b> — Pam's Farmhouse plate-lunch (Tue–Sat)`,
-    `<b>Weekday evening</b> — The Pit Authentic Barbecue dinner`,
-    `<b>Fri Jul 3</b> — Drive to Asheville (~4 hr). Federal holiday observed`,
-    `<b>Sat Jul 4</b> — Blue Ridge Parkway (MP 317–355, Linville Falls &amp; Mt. Mitchell, still Helene-closed til ~end 2026) + <strong>Mt. Pisgah Trail if open, else DuPont State Forest waterfalls or Graveyard Fields</strong> + downtown Asheville food crawl evening`,
-    `<b>Sun Jul 5</b> — Biltmore Estate + "Luminere" after-dark light experience (select evenings Mar 26–Oct 18 2026 — book ahead) → drive back. Enter via main gate, not Biltmore Village (still rebuilding post-Helene).`,
-  ]},
-  { start:"2026-07-06", end:"2026-07-12", n:6, dates:"Jul 6 – Jul 12", title:"Hanging Rock waterfalls", tag:"hike", tagLabel:"Hike", items:[
-    `<b>Weekday lunch</b> — Union Special Bread`,
-    `<b>Weekday evening</b> — Pullen Park or Dorothea Dix walk`,
-    `<b>Sat Jul 11</b> — Hanging Rock State Park: Hidden Falls + Window Falls + Upper Cascades (~2 hr drive each way; pack lunch)`,
-    `<b>Sun Jul 12</b> — Sam Jones BBQ lunch → rest`,
-  ]},
-  { start:"2026-07-13", end:"2026-07-19", n:7, dates:"Jul 13 – Jul 19", title:"Raven Rock + Chapel Hill BBQ", tag:"hike", tagLabel:"Hike", items:[
-    `<b>Weekday lunch</b> — Southern Craft Sandwiches`,
-    `<b>Weekday evening</b> — MoJoe's Burger Joint (add the Polaroid)`,
-    `<b>Sat Jul 18</b> — Raven Rock State Park hike — <strong>arrive by 9 AM</strong> (summer-weekend entry lines hit 90 min) → Allen &amp; Son BBQ in Pittsboro on the way home (Chapel Hill location closed). Alternative: shift to a weekday afternoon (Centennial parking free after 5 PM).`,
-    `<b>Sun Jul 19</b> — JC Raulston Arboretum farewell visit → start packing`,
-  ]},
-  { start:"2026-07-20", end:"2026-07-25", n:8, dates:"Jul 20 – Jul 25", title:"Wrap-up", tag:"travel", tagLabel:"Travel", items:[
-    `<b>Weekday lunch</b> — loop back to your favorite sandwich spot`,
-    `<b>Weekday evening</b> — Two Roosters Ice Cream closing dessert`,
-    `<b>Fri Jul 24</b> — SCADS closing day; farewell dinner with the cohort`,
-    `<b>Sat Jul 25</b> — Check out by hotel deadline. Drive home, or split with a stopover.`,
+  { start:day(23), end:day(28), n:4, dates:`${md(23)} – ${md(28)}`, title:"Last prints", tag:"travel", tagLabel:"Travel", items:[
+    `<b>Weekday lunch</b>: go back to your favorite and order the other thing`,
+    `<b>${dmd(24)}</b>: slow evening at the Botanical Garden`,
+    `<b>${dmd(26)}</b>: print show at the studio. Cupcakes from Bird Bakery`,
+    `<b>${dmd(27)}</b>: pack the prints flat, return the bikes`,
+    `<b>${dmd(28)}</b>: check out and drive home. Austin is on the way: Barton Springs, then Amy's`,
   ]},
 ];
 function renderWeeks(){
@@ -1634,28 +1678,22 @@ expandCurrentWeek();
 
 // ---- Arrival + Day 1 timelines ----
 TRIP.arrival = [
-  { t:"5:30 AM", a:"Leave Rochester" },
-  { t:"9:00 AM", a:"Stop 1 — Scranton / Wilkes-Barre area (~3.5 hr in), gas + breakfast" },
-  { t:"12:30 PM", a:"Stop 2 — Hagerstown MD or Winchester VA (~7 hr in), lunch + leg stretch" },
-  { t:"4:30–5 PM", a:"Arrive Hyatt House Downtown / Seaboard Station, check in" },
-  { t:"6:00 PM", a:"Grocery run (Harris Teeter / Whole Foods) + easy dinner — save BBQ joints for when you're rested" },
-  { t:"9:30 PM", a:"Lights out — sharp for Monday" },
+  { t:"8:00 AM", a:"Leave Oklahoma City" },
+  { t:"11:15 AM", a:"Stop 1: Fort Worth, about 200 miles in. Gas and an early lunch" },
+  { t:"1:45 PM", a:"Stop 2: Waco, about 90 miles on. Stretch, coffee" },
+  { t:"5:00 PM", a:"Arrive at The Heron Yard. Ottilie has the keys" },
+  { t:"6:30 PM", a:"Groceries and an easy dinner. Save the barbecue for when you are hungry on purpose" },
+  { t:"10:00 PM", a:"Lights out" },
 ];
 TRIP.dayOne = [
-  { t:"6:00 AM", a:"Wake" },
-  { t:"6:15 AM", a:"Free hot breakfast at Hyatt House" },
-  { t:"6:45 AM", a:"Shower, business-casual (chinos + button-down or polo; closed-toe shoes; belt)" },
-  { t:"7:30 AM", a:"Drive to Centennial Campus (~10 min)" },
-  { t:"7:45 AM", a:"Arrive. Park, walk in." },
-  { t:"7:55 AM", a:"Find SCADS check-in / orientation room. Sign in, name tag." },
-  { t:"8:00 AM", a:"<strong>Coffee + low-pressure cohort chats</strong> — fewer people, longer conversations. Prime early-arrival networking.", hl:true },
-  { t:"9:00 AM", a:"SCADS Day 1 kickoff — welcomes, intros, problem-book overview" },
-  { t:"12:00 PM", a:"<strong>Lunch with the cohort</strong> — the second prime networking window of Day 1", hl:true },
-  { t:"1:00 PM", a:"Project team formation / problem assignment" },
-  { t:"5:00 PM", a:"Day wraps — drive back to the Hyatt" },
-  { t:"6:00 PM", a:"Light dinner (in-suite kitchen) or grocery" },
-  { t:"7:00 PM", a:"Decompress; review project assignment; first-day notes" },
-  { t:"9:30 PM", a:"Lights out — sustainable pace from Day 1" },
+  { t:"7:00 AM", a:"Coffee in the garden" },
+  { t:"8:15 AM", a:"Bike to the studio, the long way, to learn the streets" },
+  { t:"8:40 AM", a:"<strong>Arrive early.</strong> Pick a bench near the window and meet the other printers", hl:true },
+  { t:"9:00 AM", a:"Tour of the presses and the type cases. Everyone gets a drawer" },
+  { t:"12:00 PM", a:"<strong>Lunch with the class</strong> at W.D. Deli", hl:true },
+  { t:"1:00 PM", a:"Set your first line of type. It will be upside down. It is supposed to be" },
+  { t:"4:00 PM", a:"Clean the ink off everything, yourself included" },
+  { t:"6:00 PM", a:"Walk, dinner, and a note on what to print this month" },
 ];
 function renderTimeline(id, rows, arr){
   const g = document.getElementById(id); if (!g) return;
@@ -1665,113 +1703,61 @@ renderTimeline("arrival-timeline", TRIP.arrival, "arrival");
 renderTimeline("dayone-timeline", TRIP.dayOne, "dayOne");
 
 TRIP.pretrip = [
-    { id: "pretrip-setup", open: true, title: "Saturday May 30 \u2014 time-anchored prep", items: [
-        { id: "ps1", label: "<strong>5:00 PM</strong> \u2014 Top off the gas tank at home" },
-        { id: "ps2", label: "<strong>6:00 PM</strong> \u2014 Pack the car (suitcase, laptop, hike bag, beach bag, snack bag, water bottle)" },
-        { id: "ps3", label: "<strong>7:00 PM</strong> \u2014 EZ-Pass balance or stash $30 in singles/fives for cash tolls" },
-        { id: "ps4", label: "<strong>8:00 PM</strong> \u2014 Offline Google Maps for Rochester\u2192Raleigh; AllTrails maps for Umstead, Eno River, Raven Rock, Hanging Rock" },
-        { id: "ps5", label: "<strong>8:30 PM</strong> \u2014 Spotify / podcast downloads for offline (10+ hr)" },
-        { id: "ps6", label: "<strong>9:00 PM</strong> \u2014 Save offline: Hyatt conf, host emails, this itinerary, Unity ID info" },
-        { id: "ps7", label: "<strong>9:30 PM</strong> \u2014 Alarms 5:00 AM + 5:25 AM Sun; lay out driving outfit + Day 1 work outfit" },
-        { id: "ps8", label: "<strong>10:00 PM</strong> \u2014 Lights out" }
+    { id: "tx-setup", open: true, title: "The night before", items: [
+        { id: "tx-s1", label: "Fill the tank" },
+        { id: "tx-s2", label: "Load the car: suitcase, apron, hiking bag, beach bag" },
+        { id: "tx-s3", label: "Download offline maps for San Antonio, the coast and Big Bend" },
+        { id: "tx-s4", label: "Save podcasts for the drive" },
+        { id: "tx-s5", label: "<strong>Open Periplus once on Wi-Fi</strong>, so it works offline" }
     ] },
-    { id: "pretrip-master", title: "Master checklist (before May 31)", items: [
-        { id: "m1", label: "Confirm hotel confirmation number with the LAS host" },
-        { id: "m2", label: "<strong>Call the hotel about an extended-stay parking rate</strong>" },
-        { id: "m2b", label: "<strong>Ask your host about a sponsored campus parking permit</strong>" },
-        { id: "m3", label: "Download offline Google Maps for the Rochester \u2192 Raleigh route" },
-        { id: "m4", label: "Wrightsville Beach lodging booked \u2014 Suburban Studios of Wilmington, Sat Jun 20 (check-in 3 PM, check-out 12 PM)" },
-        { id: "m5", label: "Reserve Asheville lodging for Fri Jul 3 \u2013 Sun Jul 5" },
-        { id: "m5b", label: "Re-confirm Blue Ridge Parkway milepost status + Mt. Pisgah Trail with the Pisgah Ranger District the week of Jul 3" },
-        { id: "m6", label: "Confirm whether LAS observes Fri Jul 3 federal holiday" },
-        { id: "m6b", label: "Download PivotGO! / Pivot Parking for Wrightsville Beach ($5/hr, $25/day); the town dropped ParkMobile in 2026" },
-        { id: "m6c", label: "Check if The Common Market (807 Halifax St, Seaboard Station) has opened; now slated for later in 2026, so likely not yet" },
-        { id: "m8", label: "Download AllTrails offline maps (Umstead, Eno River, Raven Rock, Hanging Rock) + DuPont State Forest &amp; Graveyard Fields as Helene-era Asheville backups" }
+    { id: "tx-master", title: "Before you go", items: [
+        { id: "tx-m1", label: "Ask Ottilie where to park" },
+        { id: "tx-m2", label: "Reserve a day pass for Enchanted Rock" },
+        { id: "tx-m3", label: "Book one night in Port Aransas" },
+        { id: "tx-m4", label: "<strong>Book the Star Party</strong>, then two nights in Fort Davis and one in Marathon" },
+        { id: "tx-m5", label: "Check Big Bend's current conditions page for roads and the creek crossing" },
+        { id: "tx-m6", label: "Choose one sentence worth printing 40 times" }
     ] }
   ];
 TRIP.packing = [
-    { id: "pack-docs", title: "Documents &amp; money", items: [
-        { id: "d1", label: "Driver's license + passport (backup ID)" },
-        { id: "d2", label: "Primary credit card + backup card" },
-        { id: "d3", label: "$80\u2013100 cash for emergencies and tolls" },
-        { id: "d4", label: "Health insurance card" },
-        { id: "d5", label: "RIT ID + NCSU Unity ID printout" },
-        { id: "d6", label: "AAA membership card (if applicable)" }
+    { id: "tx-docs", title: "Documents &amp; money", items: [
+        { id: "tx-d1", label: "Driver's license" },
+        { id: "tx-d2", label: "Two bank cards, kept apart" },
+        { id: "tx-d3", label: "Some cash for tolls and pie" },
+        { id: "tx-d4", label: "Health insurance card" }
     ] },
-    { id: "pack-tech", title: "Tech (never leave in the car overnight)", items: [
-        { id: "t1", label: "Laptop + charger" },
-        { id: "t2", label: "External monitor cable (HDMI + USB-C adapter)" },
-        { id: "t3", label: "Wireless mouse" },
-        { id: "t4", label: "Headphones / earbuds" },
-        { id: "t5", label: "Phone + cable + small wall plug" },
-        { id: "t6", label: "Portable battery pack (10,000mAh)" },
-        { id: "t7", label: "USB drive (for poster/presentation handoffs)" },
-        { id: "t8", label: "Business cards or QR cards (portfolio)" },
-        { id: "t9", label: "Camera body + spare battery + SD cards + charger (if bringing)" }
+    { id: "tx-studio", title: "Studio", items: [
+        { id: "tx-w1", label: "Apron" },
+        { id: "tx-w2", label: "Closed-toe shoes" },
+        { id: "tx-w3", label: "Pencils, eraser, sketchbook" },
+        { id: "tx-w4", label: "Flat folder for finished prints" }
     ] },
-    { id: "pack-work", title: "Work outfits (business casual)", items: [
-        { id: "w1", label: "3 button-downs or polos" },
-        { id: "w2", label: "2 pairs chinos" },
-        { id: "w3", label: "Blazer or sport coat (final-week presentations)" },
-        { id: "w4", label: "Belt (do not forget the belt)" },
-        { id: "w5", label: "Closed-toe loafers / dress shoes" },
-        { id: "w6", label: "Dress socks (one per work day; laundry midweek)" }
+    { id: "tx-tech", title: "Tech", items: [
+        { id: "tx-t1", label: "Phone, cable, wall plug" },
+        { id: "tx-t2", label: "Car charger and mount" },
+        { id: "tx-t3", label: "Battery pack" },
+        { id: "tx-t4", label: "Headphones" }
     ] },
-    { id: "pack-casual", title: "Casual &amp; lounge", items: [
-        { id: "c1", label: "6 t-shirts" },
-        { id: "c2", label: "2 pairs gym shorts" },
-        { id: "c3", label: "Hoodie / light sweater (offices over-AC, mountain evenings)" },
-        { id: "c4", label: "2 pairs jeans" },
-        { id: "c5", label: "Pajamas / sleep clothes" },
-        { id: "c6", label: "Underwear + socks (10 days, laundry weekly)" }
+    { id: "tx-outdoor", title: "Outdoor &amp; beach", items: [
+        { id: "tx-o1", label: "Hiking shoes" },
+        { id: "tx-o2", label: "Daypack" },
+        { id: "tx-o3", label: "Swimsuit and towel" },
+        { id: "tx-o4", label: "Sunscreen and a wide hat" },
+        { id: "tx-o5", label: "Two big water bottles each for Big Bend" },
+        { id: "tx-o6", label: "Red-light headlamp for the Star Party" }
     ] },
-    { id: "pack-outdoor", title: "Outdoor &amp; beach kit", items: [
-        { id: "o1", label: "Hiking shoes / trail runners" },
-        { id: "o2", label: "Daypack (15\u201320L)" },
-        { id: "o3", label: "Swim trunks" },
-        { id: "o4", label: "Beach towel" },
-        { id: "o5", label: "Water shoes (shell-heavy NC beaches)" },
-        { id: "o6", label: "Sunglasses + spare pair" },
-        { id: "o7", label: "Wide-brim hat or cap" },
-        { id: "o8", label: "Sunscreen (SPF 50+)" },
-        { id: "o9", label: "Bug spray (DEET or picaridin)" },
-        { id: "o10", label: "After-sun lotion / aloe" }
-    ] },
-    { id: "pack-toiletries", title: "Toiletries", items: [
-        { id: "tt1", label: "Toothbrush + toothpaste + floss" },
-        { id: "tt2", label: "Deodorant" },
-        { id: "tt3", label: "Razor + cartridges" },
-        { id: "tt4", label: "Body wash + shampoo (or use hotel)" },
-        { id: "tt5", label: "Face wash + lip balm" },
-        { id: "tt6", label: "Glasses, contacts, solution" }
-    ] },
-    { id: "pack-meds", title: "Health &amp; meds", items: [
-        { id: "h1", label: "Prescriptions in original labeled bottles + buffer days" },
-        { id: "h2", label: "OTC: Advil, Tylenol, Pepto, Band-Aids, Benadryl, hydrocortisone" },
-        { id: "h3", label: "Hand sanitizer" },
-        { id: "h4", label: "Electrolyte packets (NC summer heat)" }
-    ] },
-    { id: "pack-car", title: "Day-pack / car kit", items: [
-        { id: "ca1", label: "Reusable water bottle (24 oz+)" },
-        { id: "ca2", label: "Snack bag: granola bars, jerky, trail mix, fruit" },
-        { id: "ca3", label: "Phone car charger + mount" },
-        { id: "ca4", label: "Paper map of NC as backup" },
-        { id: "ca5", label: "Notebook + 2 pens" },
-        { id: "ca6", label: "Sunglasses" }
-    ] },
-    { id: "pack-forget", title: "Easy to forget", items: [
-        { id: "f1", label: "Laundry detergent pods + dryer sheets" },
-        { id: "f2", label: "Reusable grocery bags" },
-        { id: "f3", label: "Slippers / shower sandals" },
-        { id: "f4", label: "Travel umbrella (NC summer thunderstorms)" },
-        { id: "f5", label: "Refillable coffee tumbler" }
+    { id: "tx-forget", title: "Easy to forget", items: [
+        { id: "tx-f1", label: "A warm layer: desert nights get cold" },
+        { id: "tx-f2", label: "Paper map of West Texas" },
+        { id: "tx-f3", label: "Cooler for the kolaches" },
+        { id: "tx-f4", label: "Hand soap that beats ink" }
     ] }
   ];
 function renderChecklist(containerId, sections, arr){
   const el = document.getElementById(containerId);
-  if (!el || !sections) return;
+  if (!el) return;
   const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>';
-  el.innerHTML = sections.map((sec, si) => {
+  el.innerHTML = (sections || []).map((sec, si) => {
     const items = sec.items.map((it, ii) => `<li><input type="checkbox" id="${it.id}"><label for="${it.id}"><span data-edit="${arr}.${si}.items.${ii}.label">${it.label}</span></label>${ctrls(arr + "." + si + ".items", ii, "item")}</li>`).join("");
     return `<details class="accordion" data-okey="${sec.id}"${sec.open ? " open" : ""} data-checklist-id="${sec.id}"><summary>${chev}<span data-edit="${arr}.${si}.title">${sec.title}</span><span class="count" data-count>0 / ${sec.items.length}</span></summary><div class="acc-progress" aria-hidden="true"><div class="fill"></div></div><div class="body"><div class="grp-bar"><span class="grp-bar-label">Whole group</span>${ctrls(arr, si, "group")}</div><ul class="checklist">${items}</ul><button type="button" class="li-add" data-act="add" data-arr="${arr}.${si}.items">+ Add item</button></div></details>`;
   }).join("");
@@ -1813,7 +1799,7 @@ function dirCard(item, arr, i){
 }
 function renderDir(gridId, items, arr){
   const grid = document.getElementById(gridId);
-  if (grid) grid.innerHTML = items.map((it, i) => dirCard(it, arr, i)).join("");
+  if (grid) grid.innerHTML = (items || []).map((it, i) => dirCard(it, arr, i)).join("");
 }
 function renderDirectories(){
   renderDir("food-grid", TRIP.food, "food");
@@ -1985,18 +1971,15 @@ if ('serviceWorker' in navigator) {
 // survive. TRIP is the export source of truth; reset restores the original.
 // ===========================================================================
 (function noCodeEditing(){
-  const EDITS_KEY = "periplus.edits.v1";
-  const loadEdits = () => { try { return JSON.parse(localStorage.getItem(EDITS_KEY)) || {}; } catch (e) { return {}; } };
+  const loadEdits = () => { try { return JSON.parse(localStorage.getItem(KEYS.edits)) || {}; } catch (e) { return {}; } };
   let edits = loadEdits();
-  const saveEdits = () => { try { localStorage.setItem(EDITS_KEY, JSON.stringify(edits)); } catch (e) {} };
+  const saveEdits = () => { pinSample(); try { localStorage.setItem(KEYS.edits, JSON.stringify(edits)); } catch (e) {} };
   const esc = (s) => (window.CSS && CSS.escape) ? CSS.escape(s) : s.replace(/"/g, '\\"');
 
   // Structural edits (add/delete/reorder) persist the whole array, not a field
   // diff, because indices shift. Directory field
   // edits ride along in the same snapshot. LISTS registers each editable array:
   // its grid container, a re-render, and a blank-entry template.
-  const ARRAYS_KEY = "periplus.arrays.v1";
-  const STORED_TRIP_KEY = "periplus.trip.v1";
   const uid = () => "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const LISTS = {
     food:     { grid: "food-grid",     render: () => renderDir("food-grid", TRIP.food, "food"),         blank: () => ({ name: "New entry", cat: (TRIP.food[0] || {}).cat || "", meta: "", note: "Add a description.", text: "new entry", maps: "" }) },
@@ -2015,8 +1998,8 @@ if ('serviceWorker' in navigator) {
     pretrip:  { grid: "pretrip-list", render: () => { renderChecklist("pretrip-list", TRIP.pretrip, "pretrip"); applyCheckState(); }, itemBlank: () => ({ id: uid(), label: "New item" }), blank: () => ({ id: uid(), title: "New group", open: true, items: [{ id: uid(), label: "New item" }] }), addLabel: "+ Add group" },
     packing:  { grid: "packing-list", render: () => { renderChecklist("packing-list", TRIP.packing, "packing"); applyCheckState(); }, itemBlank: () => ({ id: uid(), label: "New item" }), blank: () => ({ id: uid(), title: "New group", open: true, items: [{ id: uid(), label: "New item" }] }), addLabel: "+ Add group" },
   };
-  let arraysState = (() => { try { return JSON.parse(localStorage.getItem(ARRAYS_KEY)) || {}; } catch (e) { return {}; } })();
-  const saveArray = (arr) => { arraysState[arr] = TRIP[arr]; try { localStorage.setItem(ARRAYS_KEY, JSON.stringify(arraysState)); } catch (e) {} };
+  let arraysState = (() => { try { return JSON.parse(localStorage.getItem(KEYS.arrays)) || {}; } catch (e) { return {}; } })();
+  const saveArray = (arr) => { pinSample(); arraysState[arr] = TRIP[arr]; try { localStorage.setItem(KEYS.arrays, JSON.stringify(arraysState)); } catch (e) {} };
 
   function setPath(obj, path, val){
     const parts = path.split(".");
@@ -2088,10 +2071,10 @@ if ('serviceWorker' in navigator) {
     catch (e) { return "That's not valid JSON — check for a missing comma or brace."; }
     if (!data || typeof data !== "object" || Array.isArray(data)) return "Expected a trip object (the JSON you exported).";
     if (!("title" in data) && !("weeks" in data) && !("food" in data)) return "This doesn't look like a periplus trip.";
-    try { localStorage.setItem(STORED_TRIP_KEY, JSON.stringify(data)); }
+    try { localStorage.setItem(KEYS.trip, JSON.stringify(data)); }
     catch (e) { return "Couldn't save the trip (device storage full?)."; }
     edits = {}; saveEdits();
-    arraysState = {}; try { localStorage.removeItem(ARRAYS_KEY); } catch (e) {}
+    arraysState = {}; try { localStorage.removeItem(KEYS.arrays); } catch (e) {}
     for (const k of Object.keys(TRIP)) delete TRIP[k];
     Object.assign(TRIP, data);
     renderAll();
@@ -2278,6 +2261,12 @@ if ('serviceWorker' in navigator) {
         padding-bottom:max(1.25rem,env(safe-area-inset-bottom)); animation:sheet-up .22s ease; }
       .sec-ctrls .sc{ height:2.6rem; }
     }
+    .v1-note{ display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin:1rem auto; max-width:min(100% - 2rem,1100px); box-sizing:border-box;
+      padding:.8rem 1rem; border:1px solid var(--border,#e5e7eb); border-left:4px solid var(--brand,#2563eb); border-radius:10px;
+      background:var(--surface,#fff); color:var(--ink,#111); font-size:.9rem; }
+    .v1-note span{ flex:1; min-width:14rem; }
+    .v1-note button{ font:inherit; font-weight:600; padding:.5rem .9rem; border-radius:8px; cursor:pointer;
+      border:1px solid var(--border,#e5e7eb); background:var(--surface,#fff); color:var(--ink,#111); }
     @keyframes sheet-up{ from{ transform:translateY(100%); } to{ transform:translateY(0); } }
   `;
   document.head.appendChild(style);
@@ -2314,9 +2303,10 @@ if ('serviceWorker' in navigator) {
   document.getElementById("edit-reset").addEventListener("click", () => {
     if (confirm("Reset to the original itinerary? Your edits on this device will be cleared.")){
       edits = {}; saveEdits();
-      arraysState = {}; try { localStorage.removeItem(ARRAYS_KEY); } catch (e) {}
-      try { localStorage.removeItem(STORED_TRIP_KEY); } catch (e) {}
-      try { localStorage.removeItem(SECTIONS_KEY); } catch (e) {}
+      arraysState = {}; try { localStorage.removeItem(KEYS.arrays); } catch (e) {}
+      try { localStorage.removeItem(KEYS.trip); } catch (e) {}
+      try { localStorage.removeItem(KEYS.sections); } catch (e) {}
+      try { localStorage.removeItem(SAMPLE_START_KEY); } catch (e) {}   // the sample's dates move again
       location.reload();
     }
   });
@@ -2356,7 +2346,7 @@ if ('serviceWorker' in navigator) {
   }
 
   // A previously imported trip replaces the built-in content; edits/arrays then layer on.
-  const storedTrip = (() => { try { return JSON.parse(localStorage.getItem(STORED_TRIP_KEY)); } catch (e) { return null; } })();
+  const storedTrip = (() => { try { return JSON.parse(localStorage.getItem(KEYS.trip)); } catch (e) { return null; } })();
   if (storedTrip && typeof storedTrip === "object" && !Array.isArray(storedTrip)) {
     for (const k of Object.keys(TRIP)) delete TRIP[k];
     Object.assign(TRIP, storedTrip);
@@ -2365,10 +2355,9 @@ if ('serviceWorker' in navigator) {
   // -------------------------------------------------------------------------
   // Manage sections — reorder / show-hide whole sections in edit mode.
   // Buttons-first + aria-live (WCAG 2.5.7; no drag). Layout rides in TRIP.layout
-  // so it exports, and persists on-device under SECTIONS_KEY. Design:
+  // so it exports, and persists on-device under KEYS.sections. Design:
   // planning/specs/2026-06-13-manage-sections-design.md
   // -------------------------------------------------------------------------
-  const SECTIONS_KEY = "periplus.sections.v1";
   const SECTION_DEFS = Array.from(document.querySelectorAll(".toc-inner a")).map(a => ({
     id: a.getAttribute("href").slice(1), label: a.textContent.trim()
   }));
@@ -2383,11 +2372,11 @@ if ('serviceWorker' in navigator) {
   }
   function loadLayout(){
     let lay = null;
-    try { lay = JSON.parse(localStorage.getItem(SECTIONS_KEY)); } catch (e) {}
+    try { lay = JSON.parse(localStorage.getItem(KEYS.sections)); } catch (e) {}
     if (!lay && TRIP.layout) lay = TRIP.layout;   // imported trip carried a layout
     TRIP.layout = normalizeLayout(lay);
   }
-  function saveLayout(){ try { localStorage.setItem(SECTIONS_KEY, JSON.stringify(TRIP.layout)); } catch (e) {} }
+  function saveLayout(){ try { localStorage.setItem(KEYS.sections, JSON.stringify(TRIP.layout)); } catch (e) {} }
   function applyLayout(){
     const main = document.querySelector("main");
     const toc = document.querySelector(".toc-inner");
@@ -2458,6 +2447,82 @@ if ('serviceWorker' in navigator) {
   applyEdits();
   loadLayout();
   applyLayout();
+
+  // -------------------------------------------------------------------------
+  // Edits or ticks saved on the old sample (see "Saved data" at the top). The old app shell
+  // is still in this device's cache, and it already knows how to lay its own edits over its
+  // own trip, so run it in a hidden frame, take the finished trip, and store that as an import.
+  // -------------------------------------------------------------------------
+  async function oldShellTrip(){
+    if (!window.caches) return null;
+    for (const name of await caches.keys()){
+      if (!/^periplus-/.test(name)) continue;
+      const res = await caches.match("./", { cacheName: name });
+      const html = res ? await res.text() : "";
+      if (!html.includes(V1_KEYS.edits) || html.includes(KEYS.edits)) continue;   // not an old build
+      const frame = document.createElement("iframe");
+      frame.hidden = true;
+      frame.srcdoc = html;
+      const loaded = new Promise(r => { frame.onload = r; });
+      document.body.appendChild(frame);
+      try {
+        await loaded;
+        const trip = frame.contentWindow.TRIP;
+        if (trip && trip.title) return JSON.stringify(trip);
+      } finally { frame.remove(); }
+    }
+    return null;
+  }
+  // Without the old shell, only what the visitor changed is known. Lists were saved whole and
+  // come back whole; a lone edited line comes back as an intel card, since its surroundings are gone.
+  function savedChangesOnly(){
+    const own = readV1("arrays") || {}, trip = { title: "Your saved trip", subtitle: "Changes saved on this device", overview: [], calendar: { events: [] } };
+    for (const k of Object.keys(LISTS)) trip[k] = Array.isArray(own[k]) ? own[k] : [];
+    for (const [path, val] of Object.entries(readV1("edits") || {})){
+      if (path === "title" || path === "subtitle") trip[path] = val;
+      else if (!Array.isArray(own[path.split(".")[0]])) trip.intel.push({ type: "info", icon: "clock", label: "Your saved edit", value: "", note: val });
+    }
+    if (!trip.weeks.some(w => w.start)) trip.meta = { start: ymd(today), end: ymd(today) };   // no dates of its own
+    const parts = { "day-one": trip.dayOne, calendar: [], venue: [] };
+    trip.layout = { hidden: SECTION_DEFS.map(d => d.id).filter(id => !(parts[id] || trip[id] || []).length) };
+    return JSON.stringify(trip);
+  }
+  function offerSavedChanges(){
+    const note = document.createElement("div");
+    note.id = "v1-note"; note.className = "v1-note"; note.setAttribute("role", "status");
+    note.innerHTML = '<span>You changed the sample trip in an earlier version. Those changes are still saved on this device, but this sample is a different trip.</span>'
+      + '<button type="button" id="v1-show">Show my changes</button><button type="button" id="v1-keep">Not now</button>';
+    document.querySelector("main").before(note);
+    document.getElementById("v1-keep").addEventListener("click", () => note.remove());
+    document.getElementById("v1-show").addEventListener("click", () => {
+      try { copyV1(["checks"]); } catch (e) {}
+      if (importTrip(savedChangesOnly())) return;
+      try { localStorage.setItem(V1_MOVED, "1"); } catch (e) {}
+      note.remove();
+    });
+  }
+  async function recoverOldTrip(){
+    const page = document.documentElement.classList;
+    let json = null;
+    try {
+      json = await Promise.race([oldShellTrip(), new Promise(r => setTimeout(r, 5000, null))]);
+      if (json) {
+        localStorage.setItem(KEYS.trip, json);
+        copyV1(["sections", "checks"]);
+        localStorage.setItem(V1_MOVED, "1");
+        location.reload();
+        return;
+      }
+    } catch (e) {
+      console.warn("periplus: the earlier trip could not be rebuilt", e);
+      try { localStorage.removeItem(KEYS.trip); } catch (e2) {}
+    }
+    page.remove("recovering");
+    try { if (localStorage.getItem(KEYS.sections) == null) { copyV1(["sections"]); loadLayout(); applyLayout(); } } catch (e) {}
+    if (["edits", "arrays"].some(n => Object.keys(readV1(n) || {}).length)) offerSavedChanges();
+  }
+  if (v1State === "recover") recoverOldTrip();
+  else if (window.caches) caches.delete(OLD_SHELL_CACHE).catch(() => {});   // nothing left to rebuild
 })();
 </script>
 </body>

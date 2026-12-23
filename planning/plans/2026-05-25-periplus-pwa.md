@@ -2,15 +2,15 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Turn the existing single-file NC residency itinerary into an installable, offline-first PWA (Periplus) with tap-to-navigate directions, shipped to GitHub Pages.
+**Goal:** Turn the existing single-file trip itinerary into an installable, offline-first PWA (Periplus) with tap-to-navigate directions, shipped to GitHub Pages.
 
 **Architecture:** Keep the app a no-build static site. Add PWA scaffolding (manifest + service worker + icons) and render the food/outdoor directories from a `TRIP` config so the directions feature and future template share one data source. Service worker uses stale-while-revalidate for the shell (instant offline loads) and cache-first for static assets. A user-selectable maps provider (Google default / Apple) drives every directions link through one `directionsUrl()` builder.
 
 **Tech Stack:** Vanilla HTML/CSS/JS (no framework, no build). Service Worker + Cache API. Web App Manifest. Playwright for E2E tests, `sharp` for icon generation, `python3 -m http.server` for local serving. All test/build tooling is dev-only — the deployed artifact is pure static files.
 
-**Phasing:** Tasks 1–6 are **Phase A (trip-ready)** — ship before departure (May 31). Task 7 is **Phase B (template-prep)** — safe to defer past the trip.
+**Phasing:** Tasks 1–6 are **Phase A (trip-ready)** — ship before departure. Task 7 is **Phase B (template-prep)** — safe to defer past the trip.
 
-**Source of truth for content:** `AJ_NC_Summer_Residency_2026.md` (full itinerary text) and the current `AJ_NC_Summer_Residency_2026.html` (rendered markup). Both live in `../../SCADS/` relative to the new repo; copy data from them rather than retyping from memory.
+**Source of truth for content:** the existing itinerary's text (`itinerary.md`) and rendered markup (`itinerary.html`); copy data from them rather than retyping from memory. The examples below use entries from the app's sample trip.
 
 ---
 
@@ -45,13 +45,13 @@ New repo at `/home/ajbar/ajsoftworks/periplus/`:
 ```bash
 mkdir -p /home/ajbar/ajsoftworks/periplus/{tests,scripts,icons,docs/superpowers/specs,docs/superpowers/plans}
 cd /home/ajbar/ajsoftworks/periplus
-cp "../SCADS/AJ_NC_Summer_Residency_2026.html" index.html
-cp "../SCADS/docs/superpowers/specs/2026-05-25-residency-pwa-design.md" docs/superpowers/specs/
-cp "../SCADS/docs/superpowers/plans/2026-05-25-periplus-pwa.md" docs/superpowers/plans/
+cp "../source/itinerary.html" index.html
+cp "../source/docs/superpowers/specs/2026-05-25-periplus-pwa-design.md" docs/superpowers/specs/
+cp "../source/docs/superpowers/plans/2026-05-25-periplus-pwa.md" docs/superpowers/plans/
 git init
 ```
 
-Do NOT copy `scads projects.txt`, `HANDOFF.md`, or the `.md` itinerary — those stay out of the app repo (the `.md` is a content reference, read it in place).
+Do NOT copy unrelated notes or the `.md` itinerary — those stay out of the app repo (the `.md` is a content reference, read it in place).
 
 - [ ] **Step 2: Write `.gitignore` and `.nojekyll`**
 
@@ -117,16 +117,16 @@ import { test, expect } from '@playwright/test';
 
 test('core sections and key content render', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle(/Residency/);
+  await expect(page).toHaveTitle(/Periplus/);
   await expect(page.locator('#overview')).toBeVisible();
   await expect(page.locator('#calendar #cal-body')).toBeVisible();
 
   // Food directory renders the full set with known anchor items present
   const food = page.locator('#food-grid .dir-item');
   expect(await food.count()).toBeGreaterThanOrEqual(20);
-  await expect(page.getByText('Lunchbox Deli')).toBeVisible();
-  await expect(page.getByText('Lawrence Barbecue')).toBeVisible();
-  await expect(page.getByText('Two Roosters Ice Cream')).toBeVisible();
+  await expect(page.getByText('W.D. Deli')).toBeVisible();
+  await expect(page.getByText('Kreuz Market')).toBeVisible();
+  await expect(page.getByText('Bird Bakery')).toBeVisible();
 
   // Outdoor directory renders
   await expect(page.locator('#outdoor-grid .dir-item').first()).toBeVisible();
@@ -185,7 +185,7 @@ Expected: FAIL (no manifest link, no icons yet).
 ```json
 {
   "id": "/periplus/",
-  "name": "Periplus — NC Summer Residency",
+  "name": "Periplus — trip planner",
   "short_name": "Periplus",
   "start_url": "./",
   "scope": "./",
@@ -412,9 +412,9 @@ test('maps provider toggle switches links to Apple and persists across reload', 
 
 test('search still filters rendered cards', async ({ page }) => {
   await page.goto('/');
-  await page.fill('#food-search', 'lawrence');
-  await expect(page.getByText('Lawrence Barbecue')).toBeVisible();
-  await expect(page.getByText('Lunchbox Deli')).toBeHidden();
+  await page.fill('#food-search', 'kreuz');
+  await expect(page.getByText('Kreuz Market')).toBeVisible();
+  await expect(page.getByText('W.D. Deli')).toBeHidden();
 });
 ```
 
@@ -454,28 +454,28 @@ In `index.html`, delete the `<article class="dir-item">…</article>` children i
 
 - [ ] **Step 5: Add `TRIP`, `directionsUrl`, `renderDir`, and provider wiring**
 
-In the `<script>`, insert this block ABOVE the `wireDir("food-search", "food-grid")` calls (currently line 1979). Port the FULL food list (24 items) from the current markup at lines 1213–1316 and the FULL outdoor list from lines 1340–1404 of the source HTML — schema below, two real entries shown as the pattern. `cat` and `text` must match the existing `data-cat`/`data-text` values so the chips/search behave identically; `maps` is the directions query (street address when known, else "Name, City, NC"):
+In the `<script>`, insert this block ABOVE the `wireDir("food-search", "food-grid")` calls (currently line 1979). Port the FULL food list (24 items) from the current markup at lines 1213–1316 and the FULL outdoor list from lines 1340–1404 of the source HTML — schema below, two real entries shown as the pattern. `cat` and `text` must match the existing `data-cat`/`data-text` values so the chips/search behave identically; `maps` is the directions query (street address when known, else "Name, City, State"):
 
 ```js
 // ---- TRIP data (single source for the directories) ----
 const TRIP = {
   food: [
-    { name:"Lunchbox Deli", cat:"sandwich", meta:"Sandwich · Raleigh",
-      note:"Turkey Basil on Rosemary Focaccia.",
-      text:"lunchbox deli turkey basil rosemary focaccia raleigh",
-      maps:"Lunchbox Deli, Raleigh, NC" },
-    { name:"Lawrence Barbecue", cat:"bbq", meta:"BBQ · Raleigh",
-      note:"Top of every 2025 Triangle list. Jake Wood — brisket birria, smoked-fried wings.",
-      text:"lawrence barbecue jake wood brisket birria tex mex raleigh",
-      maps:"Lawrence Barbecue, Raleigh, NC" },
+    { name:"W.D. Deli", cat:"sandwich", meta:"Sandwich · San Antonio",
+      note:"Soups, salads, sandwiches and cookies.",
+      text:"wd deli broadway lunch san antonio",
+      maps:"W.D. Deli, 3123 Broadway, San Antonio, TX" },
+    { name:"Kreuz Market", cat:"bbq", meta:"BBQ · Lockhart",
+      note:"Salt, pepper and smoke: brisket, sausage, pork ribs.",
+      text:"kreuz market lockhart sausage brisket ribs",
+      maps:"Kreuz Market, 619 N Colorado St, Lockhart, TX" },
     // …port the remaining 22 food entries from index.html lines 1213–1316.
     // Keep an optional `warn` field where the source card has <span class="warn">…</span>.
   ],
   outdoor: [
-    { name:"William B. Umstead State Park", cat:"hike", meta:"Hike · 15 min",
-      note:"Company Mill Trail (5.8 mi loop) — Raleigh's marquee hike.",
-      text:"umstead state park company mill trail raleigh hike",
-      maps:"William B. Umstead State Park, NC" },
+    { name:"Enchanted Rock", cat:"hike", meta:"Hike · ~1 hr 45",
+      note:"Summit Trail: 0.8 mi up a granite dome.",
+      text:"enchanted rock summit trail granite dome",
+      maps:"Enchanted Rock State Natural Area, TX" },
     // …port the remaining outdoor entries (parks/hikes/beaches/museums) from index.html lines 1340–1404,
     // matching the outdoor chips' data-filter values for `cat`.
   ],
@@ -577,20 +577,20 @@ git add -A && git commit -m "fix: verification-pass adjustments"   # only if cha
 
 ---
 
-## Task 6: Ship — GATED on AJ's explicit go + publish confirmation
+## Task 6: Ship — GATED on the owner's explicit go + publish confirmation
 
-> **Do not run this task without AJ's explicit approval at execution time.** Pushing publishes the real itinerary (hotel, dates, the LAS host's NCSU email) to a public URL. Confirm before any push.
+> **Do not run this task without the owner's explicit approval at execution time.** Pushing publishes the itinerary to a public URL. Confirm before any push.
 
 - [ ] **Step 1: Final local commit state**
 
 Run: `git status` → clean. `git log --oneline` → tasks 1–5 committed.
 
-- [ ] **Step 2: Create the GitHub repo and push** *(after AJ confirms public/private)*
+- [ ] **Step 2: Create the GitHub repo and push** *(after the owner confirms public/private)*
 
 ```bash
 gh repo create periplus --public --source=. --remote=origin --push
 ```
-(Use `--private` instead if AJ chooses; remember a Pro-private repo still serves a public Pages site.)
+(Use `--private` instead if the owner chooses; remember a Pro-private repo still serves a public Pages site.)
 
 - [ ] **Step 3: Enable Pages**
 
@@ -603,13 +603,13 @@ Open `https://<user>.github.io/periplus/`. Confirm load, offline (after one visi
 
 - [ ] **Step 5: Confirm done**
 
-Report the live URL to AJ.
+Report the live URL.
 
 ---
 
 ## Task 7: PHASE B (deferrable past the trip) — consolidate remaining content into `TRIP`
 
-Pure template-prep; **no trip-facing value**. Do only if Phase A ships comfortably before May 31. Extends `TRIP` to cover the hero, intel cards, trip anchors, weeks/activity, lodging, and contacts, and renders those sections from the config so a fork is a single-block edit.
+Pure template-prep; **no trip-facing value**. Do only if Phase A ships comfortably before departure. Extends `TRIP` to cover the hero, intel cards, trip anchors, weeks/activity, lodging, and contacts, and renders those sections from the config so a fork is a single-block edit.
 
 **Files:** Modify `index.html` (move the inline `TRIP_START`/`TRIP_END`/`weeks`/`activity` consts into `TRIP`; render `#intel`, `#anchors`, `#contacts` from arrays). Test: extend specs with count/most-content assertions per section.
 
@@ -630,7 +630,7 @@ Pure template-prep; **no trip-facing value**. Do only if Phase A ships comfortab
 - Tap-to-navigate + user-selectable provider → Task 4 (`directionsUrl`, toggle, persisted).
 - Rename to `index.html` → Task 1 Step 1.
 - Privacy / publish gate → Task 6 (explicit approval, public-URL warning).
-- Exclude `scads projects.txt` / `HANDOFF.md` → Task 1 Step 1.
+- Exclude unrelated notes → Task 1 Step 1.
 - Verification (Lighthouse/375px/airplane/print/W3C) → Task 5.
 
 **Placeholder scan:** The only deferred-by-design item is "port the remaining food/outdoor entries from the named source lines" — that points at concrete in-repo markup (`index.html` 1213–1316 / 1340–1404), not an invented spec. Schema + two real entries + the exact source line ranges are given.

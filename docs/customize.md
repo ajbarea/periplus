@@ -12,10 +12,10 @@ To start from a trip you edited in the browser, **Export** it, paste the JSON ov
 One config object drives the structured content. In the source it is written in pieces: `const TRIP` holds the two directories, and a `TRIP.… =` statement further down adds each other part.
 
 - `TRIP.title` / `TRIP.subtitle`: the hero heading
-- `TRIP.meta`: the trip's `start` and `end` dates and its `destination`, which drive the calendar's range, the countdown and the "today" widget (the built-in values are in `DEFAULT_META`)
+- `TRIP.meta`: the trip's `start` and `end` dates and its `destination`, which drive the calendar's range, the countdown and the "today" widget (the built-in values are in `DEFAULT_META`). The sample writes its dates as `day(1)` to `day(28)`, counted from a start that follows today's date; write real dates such as `"2027-06-05"` in yours
 - `TRIP.overview`: the at-a-glance KV cards
 - `TRIP.intel`: the color-coded "critical intel" cards
-- `TRIP.calendar`: the 8-week calendar, with `weekNotes` plus dated `events`; every event renders as an "add to calendar" link (Google Calendar or Apple, user-toggle)
+- `TRIP.calendar`: the calendar, with `weekNotes` plus dated `events`; every event renders as an "add to calendar" link (Google Calendar or Apple, user-toggle)
 - `TRIP.weeks`: the week-by-week plan (the current week auto-expands)
 - `TRIP.arrival` / `TRIP.dayOne`: the arrival-drive and Day-1 hour-by-hour timelines
 - `TRIP.anchors`: the multi-night trip anchors
